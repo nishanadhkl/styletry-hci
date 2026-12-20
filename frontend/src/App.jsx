@@ -1,4 +1,4 @@
-import { Privacy, Research } from "./pages/Information";
+import { Privacy, Research, NoticePractice } from "./pages/Information";
 import { useContext, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AdminProvider, AdminContext } from "./context/AdminContext";
@@ -32,7 +32,7 @@ function AppContent() {
   }, [location.pathname, location.search]);
 
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const showNavbar = !(isAdminRoute && isAdminLoggedIn);
+  const showNavbar = !(isAdminRoute && isAdminLoggedIn) && location.pathname !== '/research/practice';
 
   return (
     <div className="app-shell">
@@ -42,6 +42,7 @@ function AppContent() {
         <Routes>
           {/* Customer Routes */}
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/research/practice" element={<NoticePractice />} />
           <Route path="/research" element={<Research />} />
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

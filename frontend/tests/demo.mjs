@@ -37,6 +37,34 @@ try {
 
   const button = name => page.getByRole('button', { name, exact: true });
   const status = text => page.locator('.media-controls [role=status]').filter({ hasText: text }).waitFor();
+  for (const order of ['AB', 'BA']) {
+    await page.goto('/research/practice?order=' + order);
+    let copy;
+    for (const layout of order) {
+      await button('Live Camera').press('Enter');
+      const notice = page.locator('#media-explanation');
+      assert.equal(await notice.locator('p').count(), layout === 'A' ? 1 : 4);
+      const wording = (await notice.innerText()).replace(/\s+/g, ' ');
+      copy ??= wording;
+      assert.equal(wording, copy);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Live Camera');
+      await button('Live Camera').press('Enter');
+      await button('Start Camera').press('Enter');
+      await status('Simulation active');
+      await button('Stop Camera').press('Enter');
+      await status('Simulation stopped');
+      if (layout === order[0]) await button('Next layout').press('Enter');
+    }
+    assert.equal(await page.evaluate(() => tracks.length), 0);
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  }
+  await page.goto('/privacy');
+  for (const mode of ['Upload Photo', 'Live Camera', 'Quick Preview']) {
+    await button(mode).press('Enter');
+    await page.getByRole('heading', { name: mode }).waitFor();
+  }
+  assert.equal(await page.evaluate(() => tracks.length), 0);
   await page.goto('/shop');
   await page.getByRole('link', { name: /Black Top/ }).first().press('Enter');
   await page.locator('.variant-card').first().press('Enter');
@@ -57,13 +85,20 @@ try {
   await button('Remove Photo').click();
   await status('Mannequin');
 
-  for (const action of ['Stop Camera', 'Quick Preview', 'Privacy Center']) {
+  for (const action of ['Stop Camera', 'Quick Preview', 'Hide tab', 'Privacy Center']) {
     await button('Live Camera').click();
     await button('Start Camera').click();
     await page.waitForFunction(() => document.querySelector('video')?.videoWidth > 0);
     assert.equal(await page.evaluate(() => tracks.filter(t => t.readyState === 'live').length), 1);
     if (action === 'Privacy Center') await page.getByRole('link', { name: action }).click();
-    else await button(action).click();
+    else if (action === 'Hide tab') {
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+      });
+      await status('Mannequin');
+    } else await button(action).click();
     await page.waitForFunction(() => tracks.length && tracks.every(t => t.readyState === 'ended'));
   }
   await page.goBack();

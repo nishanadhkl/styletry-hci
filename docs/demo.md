@@ -33,3 +33,9 @@ Open [Privacy Center](http://localhost:5173/privacy) and [Research](http://local
 Run `npm run test:demo` from frontend with Chrome installed and the seeded servers running. It checks keyboard selection, pairing, photo detection, removal, simulated video cleanup and denial. It uses an isolated session and blocks external requests and writes. It does not evaluate real-world fit, consent comprehension or accessibility conformance.
 
 Keep checkout out of the demonstration. Submitting can create an order, change stock and clear a cart before payment is verified.
+
+## Optional one-minute research rehearsal
+
+Choose [Paragraph first](http://localhost:5173/research/practice?order=AB). Open **Live Camera**, read the notice and press Escape. Choose **Next layout** and reopen the notice. Point out that the words are identical. Select **Start Camera** to show the sample mannequin, then **Stop Camera**. No webcam permission is needed.
+
+Ask what someone could explain after closing each notice. Show the [moderator script](study-protocol.md) and [blank sheet](session-sheet.md). Explain why alternating the starting order helps reveal whether the second attempt benefits from practice.

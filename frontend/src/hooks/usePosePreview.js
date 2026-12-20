@@ -86,8 +86,27 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
       await pose.send({ image: input });
     }
 
-    start().catch(failed);
+    function endVideo() {
+      if (cancelled) return;
+      cancelled = true;
+      release();
+      changeMode('model');
+      callbacks.current.onError('Camera stopped because the page was hidden.');
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) endVideo();
+    }
+
+    if (live) {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('pagehide', endVideo);
+      onVisibilityChange();
+    }
+    if (!cancelled) start().catch(failed);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', endVideo);
       cancelled = true;
       release();
       if (url) URL.revokeObjectURL(url);

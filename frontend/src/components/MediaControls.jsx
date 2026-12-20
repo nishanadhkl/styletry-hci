@@ -1,3 +1,4 @@
+import PreviewNotice from './PreviewNotice';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -40,11 +41,7 @@ export default function MediaControls({ mode, status, onChange }) {
         })[status]}</p>
       <dialog ref={dialog} aria-labelledby="media-title" aria-describedby="media-explanation">
         <h2 id="media-title">{camera ? 'Use your camera?' : 'Choose a photo?'}</h2>
-        <div id="media-explanation">
-          <p>MediaPipe estimates shoulder and hip positions in {camera ? 'live video frames' : 'your image'} so the browser can place the clothing.</p>
-          <p>StyleTry keeps this preview in browser memory. It does not save or send your image, video or pose points to the shopping API. The pose software loads from this site.</p>
-          <p>{camera ? 'Start Camera requests video without sound. Use Stop Camera to end it.' : 'Remove Photo clears the preview. Downloads you save remain on your device.'} Switching modes or leaving this page also clears the preview.</p>
-        </div>
+        <PreviewNotice camera={camera} />
         <button onClick={() => dialog.current.close()}>Cancel</button>{' '}
         <button className="proceed" onClick={proceed}>{camera ? 'Start Camera' : 'Choose Photo'}</button>
       </dialog>

@@ -1,0 +1,29 @@
+.study { margin: 2.5rem auto; max-width: 49rem; line-height: 1.65; }
+.study h1 { line-height: 1.15; margin: .45rem 0 1.25rem; color: #211b34; }
+.study .intro { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.4; color: #483569; }
+.study .flow { background: #f0eaf8; padding: clamp(1rem, 4vw, 1.8rem); border-radius: 1.25rem; margin: 1.8rem 0; }
+.study .flow h2 { margin-top: .4rem; }
+.study .switches, .study footer { display: flex; flex-wrap: wrap; gap: .7rem; }
+.study .switches { margin: .7rem 0; }
+.study .switches :is(button,a) { font: inherit; font-size: .96rem; font-weight: 650; padding: .65rem 1rem; border-radius: .8rem; color: #39235e; background: white; border: 1px solid #c5b8dc; }
+.study .switches :is(a,[aria-pressed=true]) { background: #443076; color: white; }
+.study .switches [aria-pressed=true]::before { content: '✓ '; }
+.study .switches :hover { text-decoration: underline; }
+.study .note { font-size: .91rem; color: #564b65; margin-bottom: 1.1rem; }
+.study dl { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; margin-top: 1rem; }
+.study dt { color: #493272; font-weight: 700; }
+.study footer { justify-content: space-between; border-top: 1px solid #dbd4e7; padding-top: 1rem; margin-top: 1.8rem; }
+.study footer a { color: #503887; text-decoration: underline; text-underline-offset: .22rem; }
+.practice { max-width: 36rem; }
+.practice .sample { height: clamp(10rem,32vh,18rem); background: #edeaf2; border-radius: 1rem; margin: 1.2rem 0; display: grid; place-items: center; }
+.practice img { height: clamp(10rem,32vh,18rem); }
+.practice button:disabled { opacity: .65; cursor: default; }
+.media-controls dialog { max-height: 90dvh; overflow-y: auto; }
+.media-controls dialog h2 { font: 700 1.45rem var(--font-body); margin: 0 0 .8rem; }
+.media-controls .notice-copy { font-size: 1rem; margin-bottom: 1.25rem; line-height: 1.55; }
+.notice-copy strong { color: #443076; }
+@media(max-width: 560px) {
+  .study dl { grid-template-columns: 1fr; gap: .2rem; }
+  .study dd { margin-bottom: .65rem; }
+  .study { margin-top: 1.5rem; }
+}

@@ -51,3 +51,9 @@ Spring MVC controllers use services and JPA repositories. Security permits catal
 ## Two-garment regression check
 
 The browser test selects a small Onyx Jacket and verifies that an available small Stone Formal Trousers variant is initially shown. It then selects large trousers, uses a bundled mannequin photo, moves the trousers, resets to the detected position and removes the photo. A mocked cart endpoint checks both variant IDs without creating records. The size label is a starting selection only. The app does not infer sizes from images.
+
+## Notice comparison and camera cleanup
+
+The local Chrome demo test exercised both AB and BA, checked paragraph counts and matching text after whitespace normalization, dismissed with Escape and verified focus returned. Both simulated layouts started and stopped via keyboard with zero captured tracks and empty local and session storage. The three Privacy Center buttons changed the explanation. In the fitting room, a simulated visibility change ended a fake camera track. This check does not exercise physical hardware or OS background behavior.
+
+Inspected the proposal and practice layouts at desktop and narrow widths. These checks establish neither participant understanding nor an accessibility certification.

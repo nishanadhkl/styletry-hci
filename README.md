@@ -49,6 +49,8 @@ Run `npm run build` inside frontend. With both development servers running and C
 
 Human-Computer Interaction questions include how well people understand camera and image use, whether they can stop processing, and how explanations affect trust. The prototype explores usable privacy, transparency, user control, responsible AI communication and keyboard accessibility. No participant study is running.
 
+Rehearse the camera notice with [paragraph first](http://localhost:5173/research/practice?order=AB) or [sections first](http://localhost:5173/research/practice?order=BA). Both use a sample mannequin without requesting a webcam. See the [moderator script](docs/study-protocol.md), [blank scoring sheet](docs/session-sheet.md) and [presentation walkthrough](docs/demo.md). In the real fitting room, hiding the tab stops live video.
+
 ## Limitations
 
 Use synthetic data. The app stores sign-in tokens in browser local storage and pending checkout details in session storage. The frontend serves the sample images, fonts and MediaPipe assets. Remote images added through admin can contact other hosts. Live mode tracks a single garment. The overlay does not model fabric or occlusion. The payment flow creates orders before payment and lacks verified settlement. Do not accept real payments. Deployment requires dependency review, origin configuration, hosted database secrets and separate payment and mail settings. No public deployment is configured.
