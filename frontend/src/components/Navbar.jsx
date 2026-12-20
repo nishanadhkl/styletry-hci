@@ -41,6 +41,7 @@ function Navbar() {
           </button>
           <input
             type="text"
+            aria-label="Search products"
             placeholder="Search for jackets, shirts, jeans..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -82,6 +83,7 @@ function Navbar() {
             className="navbar__hamburger"
             onClick={() => setIsMenuOpen((p) => !p)}
             aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
           >
             <span className={`navbar__hamburger-line ${isMenuOpen ? 'open' : ''}`}></span>
             <span className={`navbar__hamburger-line ${isMenuOpen ? 'open' : ''}`}></span>
@@ -106,6 +108,8 @@ function Navbar() {
         <NavLink to="/shop/new" className={({ isActive }) => `navbar__link${isActive ? ' navbar__link--active' : ''}`} onClick={() => setIsMenuOpen(false)}>
           New Arrivals
         </NavLink>
+        <NavLink className="navbar__link" to="/privacy" onClick={() => setIsMenuOpen(false)}>Privacy</NavLink>
+        <NavLink className="navbar__link" to="/research" onClick={() => setIsMenuOpen(false)}>Research</NavLink>
       </nav>
     </header>
   );

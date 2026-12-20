@@ -4,7 +4,7 @@
 
 ## Overview
 
-StyleTry began as a BCA full-stack fashion e-commerce project. This independent snapshot is the starting point for a human-centered research prototype. The original projects retain their own histories.
+StyleTry began as a BCA full-stack fashion e-commerce project. This independent snapshot is the starting point for a human-centered research prototype. The original projects retain their own histories. The main branch preserves the baseline. The hci-privacy-extension branch contains the research prototype.
 
 ## Current technology and architecture
 
@@ -17,11 +17,15 @@ A React 18 application built with Vite uses React Router for navigation and Axio
 - Create a pending order, view it through My Orders and initiate eSewa sandbox checkout. No completed payment was tested.
 - Sign in as an admin and view products, variants, orders and users. Open a product for editing to see its variants.
 
+## Preview controls
+
+Open [Privacy Center](http://localhost:5173/privacy) for the data flow or [Research](http://localhost:5173/research) for the proposed study. Start with Quick Preview. Upload Photo and Live Camera open a notice before the file picker or video request. Remove Photo and Stop Camera return to the mannequin. Changing modes or leaving the page also releases the media. Downloads remain on your device.
+
 ## Virtual try-on
 
 This is **pose-assisted 2D virtual try-on**. Open a product, choose a variant and select Try On Virtual. The mannequin uses predefined placement. For photos and video, MediaPipe estimates landmarks such as shoulders and hips. Canvas draws a garment image over the preview. Pose detection can fail. Clothing alignment does not measure body dimensions or predict how fabric will sit.
 
-Complete the Look filters catalog items and ranks them using color combinations, image availability and active status. Its score is a heuristic.
+Complete the Look filters catalog items and ranks them using color combinations, image availability and active status. Each card shows its rule-based match score and point breakdown. The score uses catalog rules, independent of pose data.
 
 ## Running locally
 
@@ -39,7 +43,7 @@ Run `npm run build` inside frontend. Inside backend run `./mvnw test` and `./mvn
 
 ## Research direction
 
-Human-Computer Interaction questions include how well people understand camera and image use, whether they can stop processing, and how explanations affect trust. Planned work covers usable privacy, transparency, user control, responsible AI communication and keyboard accessibility. No participant study is running.
+Human-Computer Interaction questions include how well people understand camera and image use, whether they can stop processing, and how explanations affect trust. The prototype explores usable privacy, transparency, user control, responsible AI communication and keyboard accessibility. No participant study is running.
 
 ## Limitations
 

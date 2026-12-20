@@ -1,3 +1,4 @@
+import { Privacy, Research } from "./pages/Information";
 import { useContext } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AdminProvider, AdminContext } from "./context/AdminContext";
@@ -33,6 +34,8 @@ function AppContent() {
       <main className="app-main">
         <Routes>
           {/* Customer Routes */}
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/research" element={<Research />} />
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

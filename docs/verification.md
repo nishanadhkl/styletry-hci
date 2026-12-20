@@ -30,3 +30,11 @@ The new project uses a separate styletry_hci schema, local-only seed profile and
 React Router separates shopper and admin screens. Contexts use local storage for separate JWTs. Axios uses VITE_API_BASE_URL. The active variant editor is embedded in AdminProducts. CSS includes 1024, 768 and 480 pixel breakpoints. TryOn combines FileReader, shoulder and hip landmarks, canvas drawing, manual placement and color-based ranking. The original camera implementation opens media directly and via a helper, and unmount cleanup captures initial state.
 
 Spring MVC controllers use services and JPA repositories. Security permits catalog reads and restricts writes to admins. SMTP is optional. eSewa initiation signs client-supplied checkout details and does not prove settlement. Before deployment review order ownership, amounts, callback validation, inventory reservation, CORS, browser token storage, asset rights and dependency findings.
+
+## HCI branch retest
+
+- Built the frontend and repeated the shopping and admin flow. Direct navigation to /orders now waits for session restoration and displayed the new pending order.
+- Opened /research and /privacy. Selected a variant with Enter. Verified that the suggestion explained its 100 points as 60 for the complementary garment, 25 for the color combination, 10 for an image and 5 for active status.
+- Dismissed the camera dialog with Escape and observed no media tracks. Chose public/models/female.png through the notice. With the detection input scaled to the canvas proportions, the detector reported shoulders. Used Remove Photo.
+- Instrumented browser media tracks with simulated video. One track opened at a time. Stop Camera, Quick Preview and navigation to Privacy Center each changed the active track to ended. Simulated permission denial returned to the mannequin.
+- These observations cover a local Chrome session. They do not establish real-world accuracy, browser compatibility or accessibility conformance.

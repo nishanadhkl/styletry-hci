@@ -1842,3 +1842,46 @@ tr:hover { background: var(--clr-lighter); }
   .auth-card { padding: 2rem 1.5rem; }
   .admin-stats-grid { grid-template-columns: 1fr 1fr; }
 }
+
+:focus-visible {
+  outline: 3px solid #4531b5 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.reading {
+  max-width: 44rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+  color: #273248;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.reading h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 2.4rem; }
+.reading h2 { margin: 1.6rem 0 .4rem; font-size: 1.25rem; }
+.reading p, .reading li, .media-controls p { margin: .6rem 0; }
+.reading ul { padding-left: 1.25rem; }
+.media-controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-bottom: 1.5rem; }
+.media-controls > p { width: 100%; color: #334155; }
+.media-controls button, .pose-guide {
+  background: #f2f4ff;
+  color: #37308a;
+  border: 1px solid #aaa6e3;
+  border-radius: .7rem;
+  padding: .75rem 1rem;
+  font: inherit;
+}
+.media-controls button, .pose-guide summary { cursor: pointer; font-weight: 700; }
+.media-controls button:hover { text-decoration: underline; }
+.media-controls [aria-pressed=true], .media-controls .proceed { background: #4338ca; color: white; }
+.media-controls .stop { background: #9f1239; color: white; }
+.media-controls dialog {
+  margin: auto;
+  width: min(30rem, 92vw);
+  padding: 1.5rem;
+  line-height: 1.55;
+  color: #24304a;
+  border: none;
+  border-radius: 1rem;
+}
+.media-controls dialog::backdrop { background: #171731aa; }
+.pose-guide p { margin-top: .7rem; line-height: 1.5; }

@@ -135,7 +135,7 @@ const loadProduct = async () => {
             <div className="variants-grid">
               {product.variants && product.variants.length > 0 ? (
                 product.variants.map((variant) => (
-                  <div
+                  <button type="button" aria-pressed={selectedVariant?.id === variant.id}
                     key={variant.id}
                     className={`variant-card ${selectedVariant?.id === variant.id ? 'variant-card--active' : ''}`}
                     onClick={() => setSelectedVariant(variant)}
@@ -154,7 +154,7 @@ const loadProduct = async () => {
                         <span className="stock-unavailable">Out of Stock</span>
                       )}
                     </div>
-                  </div>
+                  </button>
                 ))
               ) : (
                 <p className="no-variants">No variants available</p>

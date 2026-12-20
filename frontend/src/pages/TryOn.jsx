@@ -2,8 +2,8 @@ import { useState, useRef, useEffect, useContext, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { productAPI, variantAPI } from '../services/api';
-import { Pose } from '@mediapipe/pose';
-import { Camera } from '@mediapipe/camera_utils';
+import MediaControls from '../components/MediaControls';
+import { usePosePreview } from '../hooks/usePosePreview';
 
 const SHAPE_CONFIGS = {
   slim:    { scaleX: 0.92, label: 'Slim',    color: '#dbeafe', textColor: '#1e40af' },
@@ -113,11 +113,14 @@ const scoreBottomMatch = (selectedVariant, bottom) => {
     neutral: ['black', 'blue', 'grey'],
   };
 
-  let score = 60;
-  if (preferred[selectedColor]?.includes(bottomColor)) score += 25;
-  if (bottom?.variant?.imageUrl || bottom?.product?.imageUrl) score += 10;
-  if (bottom?.product?.active !== false) score += 5;
-  return score;
+  const rules = [['Complementary garment', 60]];
+  if (preferred[selectedColor]?.includes(bottomColor)) rules.push(['Preferred color pairing', 25]);
+  if (bottom.variant.imageUrl || bottom.product.imageUrl) rules.push(['Preview image', 10]);
+  if (bottom.product.active !== false) rules.push(['Active listing', 5]);
+  return {
+    score: rules.reduce((sum, [, points]) => sum + points, 0),
+    explanation: rules.map(([name, points]) => name + ' +' + points).join(' · '),
+  };
 };
 
 const getBottomPreviewFit = (gender = 'female') => {
@@ -212,17 +215,11 @@ export default function TryOn() {
 
   const canvasRef = useRef(null);
   const videoRef = useRef(null);
-  const poseRef = useRef(null);
-  const cameraRef = useRef(null);
   const modelImgRef = useRef(null);
   const clothingImgRef = useRef(null);
   const bottomImgRef = useRef(null);
-  const animFrameRef = useRef(null);
-
-  const [mode, setMode] = useState('model'); // 'model' | 'photo' | 'camera'
   const [gender, setGender] = useState('female');
   const [bodyShape, setBodyShape] = useState('regular');
-  const [uploadedPhoto, setUploadedPhoto] = useState(null);
   const [clothingPos, setClothingPos] = useState({ x: 130, y: 160 });
   const [clothingSize, setClothingSize] = useState({ w: 140, h: 155 });
   const [opacity, setOpacity] = useState(0.92);
@@ -237,8 +234,8 @@ export default function TryOn() {
   const [selectedBottom, setSelectedBottom] = useState(null);
   const [bottomPos, setBottomPos] = useState(getBottomPreviewFit('female').pos);
   const [bottomSize, setBottomSize] = useState(getBottomPreviewFit('female').size);
-  const [poseStatus, setPoseStatus] = useState('idle');
-  const [cameraActive, setCameraActive] = useState(false);
+  const { mode, photo: uploadedPhoto, status: poseStatus, changeMode } =
+    usePosePreview(videoRef, canvasRef, handlePose, message => showToast(message, 'error'));
   const [toast, setToast] = useState(null);
   const [addingToCart, setAddingToCart] = useState(false);
 
@@ -357,7 +354,8 @@ export default function TryOn() {
       }
     };
     img.src = uploadedPhoto;
-  }, [uploadedPhoto, clothingPos, clothingSize, bottomPos, bottomSize, opacity, activeLayer, selectedBottom, selectedProductType]);
+    return () => { img.onload = null; };
+  }, [mode, uploadedPhoto, clothingPos, clothingSize, bottomPos, bottomSize, opacity, activeLayer, selectedBottom, selectedProductType]);
 
   // Quick Preview uses the selected mannequin asset from public/models.
   useEffect(() => {
@@ -400,6 +398,7 @@ export default function TryOn() {
       showToast('Clothing image failed to load — check the product image URL.', 'error');
     };
     img.src = clothingImage;
+    return () => { img.onload = img.onerror = null; };
   }, [clothingImage, mode, gender, product, selectedProductType]);
 
   useEffect(() => {
@@ -444,7 +443,7 @@ export default function TryOn() {
           return {
             product: productWithVariants,
             variant: usableVariant,
-            score: scoreBottomMatch(variant, { product: productWithVariants, variant: usableVariant }),
+            ...scoreBottomMatch(variant, { product: productWithVariants, variant: usableVariant }),
           };
         }));
 
@@ -503,175 +502,45 @@ export default function TryOn() {
   // Redraw when model or settings change
   useEffect(() => {
     if (mode === 'model' && modelLoaded) drawModelCanvas();
-  }, [modelLoaded, bodyShape, clothingPos, clothingSize, bottomPos, bottomSize, opacity, clothingLoaded, bottomLoaded, selectedBottom]);
+  }, [mode, modelLoaded, bodyShape, clothingPos, clothingSize, bottomPos, bottomSize, opacity, clothingLoaded, bottomLoaded, selectedBottom]);
 
   useEffect(() => {
-    if (mode === 'photo' && uploadedPhoto) drawPhotoCanvas();
-  }, [uploadedPhoto, clothingPos, clothingSize, bottomPos, bottomSize, opacity, clothingLoaded, bottomLoaded, selectedBottom]);
+    if (mode === 'photo' && uploadedPhoto) return drawPhotoCanvas();
+  }, [mode, uploadedPhoto, clothingPos, clothingSize, bottomPos, bottomSize, opacity, clothingLoaded, bottomLoaded, selectedBottom]);
 
-  // MediaPipe pose detection on uploaded photo
-  const runPoseDetection = async (imageSrc) => {
-    setPoseStatus('loading');
-    try {
-      const pose = new Pose({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
-      });
-      pose.setOptions({
-        modelComplexity: 1,
-        smoothLandmarks: true,
-        minDetectionConfidence: 0.5,
-        minTrackingConfidence: 0.5,
-      });
-      setPoseStatus('detecting');
 
-      pose.onResults((results) => {
-        if (results.poseLandmarks) {
-          const kp = results.poseLandmarks;
-          const ls = kp[11]; const rs = kp[12];
-          const lh = kp[23]; const rh = kp[24];
-
-          if (ls?.visibility > 0.5 && rs?.visibility > 0.5) {
-            const fit = calculatePoseFit({
-              leftShoulder: ls,
-              rightShoulder: rs,
-              leftHip: lh,
-              rightHip: rh,
-              product,
-              clothingImg: clothingImgRef.current,
-            });
-
-            setClothingPos(fit.pos);
-            setClothingSize(fit.size);
-            setPoseStatus('done');
-            showToast('✅ Body detected! Clothing auto-positioned!');
-          } else {
-            setPoseStatus('error');
-            showToast('Could not detect body. Try a clearer front-facing photo.', 'error');
-          }
-        } else {
-          setPoseStatus('error');
-          showToast('No body detected. Use a full-body front-facing photo.', 'error');
-        }
-      });
-
-      await pose.initialize();
-      const img = new Image();
-      img.onload = async () => {
-        const off = document.createElement('canvas');
-        off.width = 640; off.height = 480;
-        off.getContext('2d').drawImage(img, 0, 0, 640, 480);
-        await pose.send({ image: off });
-      };
-      img.src = imageSrc;
-    } catch (err) {
-      setPoseStatus('error');
-      showToast('AI detection failed. Adjust manually using sliders.', 'error');
+  function handlePose(results, live, setStatus) {
+    const points = results.poseLandmarks;
+    const ls = points?.[11], rs = points?.[12], lh = points?.[23], rh = points?.[24];
+    const ctx = canvasRef.current.getContext('2d');
+    if (live) {
+      ctx.save();
+      ctx.translate(CANVAS_W, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoRef.current, 0, 0, CANVAS_W, CANVAS_H);
+      ctx.restore();
     }
-  };
-
-  // Handle photo upload
-  const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const src = ev.target.result;
-      setUploadedPhoto(src);
-      setMode('photo');
-      setModelLoaded(true);
-      setClothingPos({ x: 100, y: 130 });
-      setClothingSize({ w: 200, h: 220 });
-      setPoseStatus('idle');
-      await runPoseDetection(src);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  // Start live camera with MediaPipe
-  const startCamera = async () => {
-    setMode('camera');
-    setCameraActive(true);
-    setPoseStatus('loading');
-
-    setTimeout(async () => {
-      const video = videoRef.current;
-      if (!video) return;
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-        video.srcObject = stream;
-        await video.play();
-
-        const pose = new Pose({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
-        });
-        pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-
-        pose.onResults((results) => {
-          const canvas = canvasRef.current;
-          if (!canvas) return;
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-          ctx.save();
-          ctx.translate(CANVAS_W, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(video, 0, 0, CANVAS_W, CANVAS_H);
-          ctx.restore();
-
-          if (results.poseLandmarks && clothingImgRef.current?.complete) {
-            const kp = results.poseLandmarks;
-            const ls = kp[11]; const rs = kp[12];
-            const lh = kp[23]; const rh = kp[24];
-            if (ls?.visibility > 0.4 && rs?.visibility > 0.4) {
-              const fit = calculatePoseFit({
-                leftShoulder: { ...rs, x: 1 - rs.x },
-                rightShoulder: { ...ls, x: 1 - ls.x },
-                leftHip: rh ? { ...rh, x: 1 - rh.x } : rh,
-                rightHip: lh ? { ...lh, x: 1 - lh.x } : lh,
-                product,
-                clothingImg: clothingImgRef.current,
-              });
-
-              ctx.save();
-              ctx.globalAlpha = 0.88;
-              ctx.drawImage(clothingImgRef.current, fit.pos.x, fit.pos.y, fit.size.w, fit.size.h);
-              ctx.restore();
-              setPoseStatus('done');
-            }
-          }
-        });
-
-        poseRef.current = pose;
-        await pose.initialize();
-
-        const camera = new Camera(video, {
-          onFrame: async () => { await pose.send({ image: video }); },
-          width: 640, height: 480,
-        });
-        camera.start();
-        cameraRef.current = camera;
-        setPoseStatus('detecting');
-      } catch (err) {
-        setPoseStatus('error');
-        showToast('Camera access denied or unavailable.', 'error');
-        setMode('model');
-        setCameraActive(false);
-      }
-    }, 200);
-  };
-
-  const stopCamera = () => {
-    if (cameraRef.current) { cameraRef.current.stop(); cameraRef.current = null; }
-    if (videoRef.current?.srcObject) {
-      videoRef.current.srcObject.getTracks().forEach(t => t.stop());
-      videoRef.current.srcObject = null;
+    if (!(ls?.visibility > 0.5 && rs?.visibility > 0.5)) {
+      setStatus(live ? 'detecting' : 'error');
+      return;
     }
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    setCameraActive(false);
-    setMode('model');
-    setPoseStatus('idle');
-  };
-
-  useEffect(() => { return () => { if (cameraActive) stopCamera(); }; }, []);
+    const mirror = point => point && ({ ...point, x: 1 - point.x });
+    const fit = calculatePoseFit({
+      leftShoulder: live ? mirror(rs) : ls, rightShoulder: live ? mirror(ls) : rs,
+      leftHip: live ? mirror(rh) : lh, rightHip: live ? mirror(lh) : rh,
+      product, clothingImg: clothingImgRef.current,
+    });
+    if (!live) {
+      setClothingPos(fit.pos);
+      setClothingSize(fit.size);
+    } else if (clothingImgRef.current?.naturalWidth) {
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(clothingImgRef.current, fit.pos.x, fit.pos.y, fit.size.w, fit.size.h);
+      ctx.restore();
+    }
+    setStatus('done');
+  }
 
   // Drag handlers
   const getCanvasPos = (e, canvas) => {
@@ -790,7 +659,7 @@ export default function TryOn() {
   return (
     <div style={{ maxWidth: '920px', margin: '0 auto', padding: '1.5rem 1rem' }}>
       {toast && (
-        <div style={{
+        <div role="status" style={{
           position: 'fixed', top: '20px', right: '20px', zIndex: 9999,
           padding: '1rem 1.5rem', borderRadius: '0.5rem', fontWeight: '600', color: 'white',
           background: toast.type === 'error' ? '#dc2626' : '#10b981',
@@ -802,56 +671,16 @@ export default function TryOn() {
       <div style={{ marginBottom: '1.25rem' }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: '800', margin: 0 }}>👔 Virtual Try-On</h1>
         <p style={{ color: '#64748b', margin: '0.4rem 0 0 0', fontSize: '0.9rem' }}>
-          Upload a photo for a fit matched to <strong>your</strong> body, or use the quick preview model
+          Approximate Visual Alignment · Lighting, posture and fabric can change the result. This preview cannot predict your size.
         </p>
       </div>
-
-      {/* Mode Tabs — Upload Photo is the recommended/primary flow since it fits YOUR body */}
-      <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{
-          position: 'relative',
-          padding: '0.65rem 1.3rem', borderRadius: '0.7rem', fontWeight: '800',
-          border: '2px solid #7c3aed', cursor: 'pointer', fontSize: '0.92rem',
-          background: mode === 'photo' ? '#7c3aed' : '#f5f3ff',
-          color: mode === 'photo' ? 'white' : '#7c3aed',
-          display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-          boxShadow: mode === 'photo' ? '0 4px 14px rgba(124,58,237,0.35)' : 'none',
-        }}>
-          <span style={{
-            position: 'absolute', top: '-10px', right: '-8px',
-            background: '#f59e0b', color: 'white', fontSize: '0.62rem', fontWeight: '800',
-            padding: '0.15rem 0.5rem', borderRadius: '999px', whiteSpace: 'nowrap',
-          }}>⭐ Best Fit</span>
-          📸 Upload Photo {poseStatus === 'done' && mode === 'photo' && '✅'}
-          <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: 'none' }} />
-        </label>
-
-        {[
-          { key: 'model', label: '🧍 Quick Preview', color: '#4f46e5' },
-        ].map(({ key, label, color }) => (
-          <button key={key} onClick={() => { if (cameraActive) stopCamera(); setMode(key); }}
-            style={{
-              padding: '0.5rem 1.1rem', borderRadius: '0.6rem', fontWeight: '700',
-              border: `2px solid ${color}`, cursor: 'pointer', fontSize: '0.85rem',
-              background: mode === key ? color : 'white',
-              color: mode === key ? 'white' : color,
-            }}>{label}</button>
-        ))}
-
-        <button onClick={cameraActive ? stopCamera : startCamera}
-          style={{
-            padding: '0.5rem 1.1rem', borderRadius: '0.6rem', fontWeight: '700',
-            border: '2px solid #dc2626', cursor: 'pointer', fontSize: '0.85rem',
-            background: mode === 'camera' ? '#dc2626' : 'white',
-            color: mode === 'camera' ? 'white' : '#dc2626',
-          }}>{cameraActive ? '⏹ Stop Camera' : '📷 Live Camera'}</button>
-
-        {/* Status Badge */}
-        {poseStatus === 'loading' && <span style={{ padding: '0.5rem 0.75rem', background: '#fef3c7', borderRadius: '0.6rem', fontSize: '0.8rem', fontWeight: '600', color: '#92400e' }}>⏳ Loading AI...</span>}
-        {poseStatus === 'detecting' && <span style={{ padding: '0.5rem 0.75rem', background: '#dbeafe', borderRadius: '0.6rem', fontSize: '0.8rem', fontWeight: '600', color: '#1e40af' }}>🔍 Detecting...</span>}
-        {poseStatus === 'done' && <span style={{ padding: '0.5rem 0.75rem', background: '#dcfce7', borderRadius: '0.6rem', fontSize: '0.8rem', fontWeight: '600', color: '#166534' }}>✅ Body detected!</span>}
-        {!clothingLoaded && clothingImage && <span style={{ padding: '0.5rem 0.75rem', background: '#fee2e2', borderRadius: '0.6rem', fontSize: '0.8rem', fontWeight: '600', color: '#991b1b' }}>⚠️ Clothing image not loaded</span>}
-      </div>
+      <MediaControls mode={mode} status={poseStatus} onChange={(next, file) => {
+        setClothingPos({ x: 100, y: 130 });
+        setClothingSize({ w: 200, h: 220 });
+        setIsDragging(false);
+        changeMode(next, file);
+      }} />
+      {clothingImage && !clothingLoaded && <p role="status">Waiting for the garment image</p>}
 
       {mode === 'model' && (
         <p style={{
@@ -859,7 +688,7 @@ export default function TryOn() {
           padding: '0.6rem 0.9rem', borderRadius: '0.6rem', fontSize: '0.82rem',
           margin: '-0.6rem 0 1.1rem 0',
         }}>
-          💡 This is a generic preview model, not your body shape. For an accurate fit, use <strong>Upload Photo</strong> above.
+          Quick Preview uses a mannequin. You can explore without a photo or camera.
         </p>
       )}
 
@@ -915,7 +744,7 @@ export default function TryOn() {
           }}>
             <video ref={videoRef} style={{ display: 'none' }} playsInline muted />
             <canvas
-              ref={canvasRef}
+              role="img" aria-label={product.name + " clothing preview"} ref={canvasRef}
               width={CANVAS_W}
               height={CANVAS_H}
               style={{
@@ -930,7 +759,7 @@ export default function TryOn() {
               onTouchMove={handleMouseMove}
               onTouchEnd={handleMouseUp}
             />
-            {!modelLoaded && mode !== 'camera' && (
+            {!modelLoaded && mode === 'model' && (
               <div style={{
                 position: 'absolute', inset: 0, display: 'flex',
                 alignItems: 'center', justifyContent: 'center',
@@ -942,7 +771,7 @@ export default function TryOn() {
             )}
           </div>
           <p style={{ color: '#94a3b8', fontSize: '0.72rem', textAlign: 'center', marginTop: '0.4rem' }}>
-            {mode === 'camera' ? '🤖 AI tracking in real-time' : '💡 Drag clothing to reposition'}
+            {mode === 'camera' ? 'Live camera preview' : '💡 Drag clothing to reposition'}
           </p>
         </div>
 
@@ -1015,7 +844,7 @@ export default function TryOn() {
                   const previewImage = item.variant.imageUrl || item.product.imageUrl;
                   return (
                     <button
-                      key={`${item.product.id}-${item.variant.id}`}
+                      aria-pressed={active} key={`${item.product.id}-${item.variant.id}`}
                       type="button"
                       onClick={() => {
                         setSelectedBottom(item);
@@ -1043,7 +872,8 @@ export default function TryOn() {
                         <div style={{ minWidth: 0 }}>
                           <p style={{ margin: 0, fontSize: '0.78rem', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.product.name}</p>
                           <p style={{ margin: '0.1rem 0 0', fontSize: '0.7rem', color: '#64748b' }}>{item.variant.size} • {item.variant.color}</p>
-                          <p style={{ margin: '0.1rem 0 0', fontSize: '0.72rem', color: '#4f46e5', fontWeight: '800' }}>{item.score}% match</p>
+                          <p style={{ margin: '0.1rem 0 0', fontSize: '0.72rem', color: '#4f46e5', fontWeight: '800' }}>Rule-based match score {item.score}/100</p>
+                          <small>{item.explanation}</small>
                         </div>
                       </div>
                     </button>
@@ -1132,7 +962,7 @@ export default function TryOn() {
                     <label style={{ fontSize: '0.78rem', fontWeight: '600', color: '#374151' }}>{label}</label>
                     <span style={{ fontSize: '0.78rem', color: '#4f46e5', fontWeight: '700' }}>{value}{unit}</span>
                   </div>
-                  <input type="range" min={min} max={max} value={value}
+                  <input aria-label={label} type="range" min={min} max={max} value={value}
                     onChange={e => onChange(parseInt(e.target.value))}
                     style={{ width: '100%', accentColor: '#4f46e5' }} />
                 </div>
@@ -1145,16 +975,11 @@ export default function TryOn() {
             </div>
           )}
 
-          {/* AI Info */}
-          <div style={{ background: '#f0f4ff', borderRadius: '1rem', padding: '1rem', border: '1px solid #e0e7ff' }}>
-            <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#4f46e5' }}>🤖 How it works</h3>
-            <div style={{ fontSize: '0.78rem', color: '#4338ca', lineHeight: '1.7' }}>
-              <p style={{ margin: 0 }}>📸 <strong>Upload Photo</strong> (recommended) — AI detects your actual body and fits clothing to you</p>
-              <p style={{ margin: '0.25rem 0 0 0' }}>🧍 <strong>Quick Preview</strong> — Approximate look on a generic model, no upload needed</p>
-              <p style={{ margin: '0.25rem 0 0 0' }}>📷 <strong>Live Camera</strong> — Real-time AI clothing overlay</p>
-            </div>
-          </div>
-
+          <details className="pose-guide">
+            <summary>How It Works</summary>
+            <p>MediaPipe Pose estimates points on your shoulders and hips. Their spacing guides the width and position of a flat garment image. Canvas draws the layers together.</p>
+            <p>For a photo, use the sliders to adjust placement. The mannequin uses preset positions. Live Camera tracks the main garment only.</p>
+          </details>
           {/* Buttons */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
             <button onClick={handleAddToCart} disabled={addingToCart} style={{

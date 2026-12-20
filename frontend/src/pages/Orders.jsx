@@ -5,7 +5,7 @@ import { orderAPI } from '../services/api';
 
 export default function Orders() {
   const navigate = useNavigate();
-  const { isLoggedIn } = useContext(AuthContext);
+  const { isLoggedIn, loading: restoring } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingOrderId, setCancellingOrderId] = useState(null);
@@ -26,9 +26,10 @@ export default function Orders() {
   };
 
   useEffect(() => {
+    if (restoring) return;
     if (!isLoggedIn) { navigate('/login'); return; }
     loadOrders();
-  }, [isLoggedIn, page]);
+  }, [restoring, isLoggedIn, page]);
 
   const loadOrders = async () => {
     try {
