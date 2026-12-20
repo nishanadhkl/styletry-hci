@@ -1,0 +1,32 @@
+# Local verification, 20 December 2026
+
+## Original snapshot
+
+Both source checkouts were clean before and after the run. The original wrapper is stored without its executable bit, so Bash ran mvnw directly. Vite 5.4.21 ran on localhost port 5173 without startup warnings. Spring Boot 3.5.15 ran on loopback port 8090 under Corretto 21. The root returned 403 and GET /api/products returned 200 with an empty array. PostgreSQL 16 started empty. Hibernate created users, products, variants, carts, cart_items, orders and order_items. Warnings included explicit dialect selection, skipped missing constraints on first creation, authentication provider configuration and open-in-view.
+
+The original backend seeds an administrator only. A local browser test used that login and created two synthetic products and variants through the admin API. The original database retains the generated admin, test user, catalog and pending order. Keep this schema isolated. The original source includes reusable defaults and logs credentials on initialization. Never publish its history.
+
+## Chrome checks
+
+An isolated headless Chrome session blocked third-party requests except pose assets. It used a simulated camera and a bundled mannequin image. No personal image or payment was required.
+
+| Flow | Observed |
+| --- | --- |
+| Home, shop, product | Loaded. Selected a medium black top and opened Try On Virtual. |
+| Registration and login | Both returned 200. Cart loaded under the signed-in user. |
+| Preview | Mannequin canvas rendered and Cream Skirt was recommended. |
+| Photo | File loaded. MediaPipe reported no body on the mannequin. Successful human landmark placement remains unverified. |
+| Camera | Simulated 640-pixel-wide video reached detection. Physical camera and tracking a person remain unverified. |
+| Cart and checkout | Added one item. A pending order and eSewa initiation returned 200. Cart cleared. External submission was blocked. |
+| Orders | Original direct navigation redirected home despite a 200 response. In the new snapshot the My Orders link displayed the pending order. |
+| Administration | Admin login, product list, variant editor, pending order and user list loaded. No destructive actions tested. |
+
+## Independent baseline
+
+The new project uses a separate styletry_hci schema, local-only seed profile and ignored backend settings. Repeated the browser flow with the new account and seed data. Vite production build, Maven context test and packaging succeeded. No frontend test suite was present. npm ci reported 14 vulnerabilities (2 low, 3 moderate, 8 high, 1 critical). Dependency fixes are pending. No real email, completed payment, mobile device or accessibility study was tested.
+
+## Code audit
+
+React Router separates shopper and admin screens. Contexts use local storage for separate JWTs. Axios uses VITE_API_BASE_URL. The active variant editor is embedded in AdminProducts. CSS includes 1024, 768 and 480 pixel breakpoints. TryOn combines FileReader, shoulder and hip landmarks, canvas drawing, manual placement and color-based ranking. The original camera implementation opens media directly and via a helper, and unmount cleanup captures initial state.
+
+Spring MVC controllers use services and JPA repositories. Security permits catalog reads and restricts writes to admins. SMTP is optional. eSewa initiation signs client-supplied checkout details and does not prove settlement. Before deployment review order ownership, amounts, callback validation, inventory reservation, CORS, browser token storage, asset rights and dependency findings.
