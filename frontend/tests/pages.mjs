@@ -46,10 +46,14 @@ try {
   await button('Stop Camera').click();
   await status('Mannequin');
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ['/', '/shop', '/try/jacket', '/privacy', '/research', '/research/practice?order=BA']) {
+  for (const path of ['/', '/shop', '/project', '/try/jacket', '/privacy', '/research', '/research/practice?order=BA']) {
     await page.goto(base + '#' + path);
     await page.reload();
     await page.locator('main').waitFor();
+    if (path === '/project') {
+      await page.getByRole('heading', { name: 'How StyleTry works' }).waitFor();
+      assert.equal(await page.locator('.paths section').count(), 2);
+    }
     await fits();
   }
   await button('Live Camera').press('Enter');

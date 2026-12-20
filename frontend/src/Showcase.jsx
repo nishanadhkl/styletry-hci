@@ -1,3 +1,4 @@
+import Project, { source } from './Project';
 import { useEffect, useRef } from 'react';
 import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Privacy, Research, NoticePractice } from './pages/Information';
@@ -26,7 +27,7 @@ function Intro() {
   return <div className="store">
     <section className="lookbook">
       <div>
-        <span className="eyebrow">Interactive research prototype</span>
+        <span className="eyebrow">Research prototype · Nishana Dhakal</span>
         <h1>What does a fitting room need to see?</h1>
         <p>Try an outfit without sharing a photo. Run pose detection on a sample mannequin, or opt in to a live camera preview.</p>
         <Link className="browse" to="/try/blackTop">Try an outfit →</Link>
@@ -37,6 +38,10 @@ function Intro() {
           <img key={id} src={products.find(item => item.id === id).imageUrl} alt="" />)}
       </div>
     </section>
+    <aside className="byline">
+      <Link to="/project">My contributions, architecture and tests →</Link>
+      <a href={source}>View source on GitHub ↗</a>
+    </aside>
     <section className="questions">
       <article><span className="eyebrow">Human–computer interaction</span>
         <h2>Can I say no?</h2><p>Compare identical wording in two layouts. Decline with Escape, then start and stop a simulated preview without a webcam.</p>
@@ -73,6 +78,7 @@ function Site() {
   return <>
     {pathname !== '/research/practice' && <nav className="lab-nav" aria-label="Prototype">
       <NavLink to="/">StyleTry · HCI</NavLink>
+      <NavLink to="/project">Project</NavLink>
       <NavLink to="/shop">Garments</NavLink>
       <NavLink to="/research">Research</NavLink>
       <NavLink to="/privacy">Privacy</NavLink>
@@ -80,6 +86,7 @@ function Site() {
     <main ref={main} tabIndex={-1} className="app-main">
       <Routes>
         <Route path="/" element={<Intro />} />
+        <Route path="/project" element={<Project />} />
         <Route path="/shop" element={<div className="store"><Gallery /></div>} />
         <Route path="/try/:id" element={<Room />} />
         <Route path="/research" element={<Research />} />

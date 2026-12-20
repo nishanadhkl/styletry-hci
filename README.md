@@ -1,6 +1,6 @@
 # StyleTry-HCI
 
-[**Try the live demo**](https://nishanadhkl.github.io/styletry-hci/) · [Compare notices](https://nishanadhkl.github.io/styletry-hci/#/research/practice?order=AB) · [View the research proposal](https://nishanadhkl.github.io/styletry-hci/#/research)
+[**Try the live demo**](https://nishanadhkl.github.io/styletry-hci/) · [Architecture and contributions](https://nishanadhkl.github.io/styletry-hci/#/project) · [Compare notices](https://nishanadhkl.github.io/styletry-hci/#/research/practice?order=AB) · [View the research proposal](https://nishanadhkl.github.io/styletry-hci/#/research)
 
 No installation or account required. Select **Try an outfit** and **Run pose detection on a sample** to see the model work without a webcam.
 
