@@ -11,6 +11,7 @@ import java.util.List;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
+    java.util.Optional<Product> findFirstByImageUrl(String imageUrl);
     List<Product> findByCategory(String category);
     List<Product> findByActiveTrue();
     List<Product> findByCategoryAndActiveTrue(String category);

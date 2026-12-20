@@ -29,8 +29,8 @@ export default function OrderConfirmation() {
         {/* Success Header */}
         <div className="order-confirmation-header">
           <div className="order-success-icon">✓</div>
-          <h1 className="order-success-title">Order Confirmed!</h1>
-          <p className="order-success-subtitle">Thank you for your order</p>
+          <h1 className="order-success-title">Order submitted</h1>
+          <p className="order-success-subtitle">This preview does not verify payment. Check My Orders for the order status.</p>
         </div>
 
         {/* Order Number */}

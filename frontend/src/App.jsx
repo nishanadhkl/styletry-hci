@@ -1,5 +1,5 @@
 import { Privacy, Research } from "./pages/Information";
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AdminProvider, AdminContext } from "./context/AdminContext";
 import { CartProvider } from "./context/CartContext";
@@ -25,13 +25,20 @@ import TryOn from "./pages/TryOn";
 function AppContent() {
   const location = useLocation();
   const { isAdminLoggedIn } = useContext(AdminContext);
+  const main = useRef(null);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    main.current?.focus({ preventScroll: true });
+  }, [location.pathname, location.search]);
+
   const isAdminRoute = location.pathname.startsWith("/admin");
   const showNavbar = !(isAdminRoute && isAdminLoggedIn);
 
   return (
     <div className="app-shell">
+      {showNavbar && <a className="skip" href="#content">Skip to content</a>}
       {showNavbar && <Navbar />}
-      <main className="app-main">
+      <main id="content" ref={main} tabIndex={-1} className="app-main">
         <Routes>
           {/* Customer Routes */}
           <Route path="/privacy" element={<Privacy />} />

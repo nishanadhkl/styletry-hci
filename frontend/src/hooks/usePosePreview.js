@@ -68,7 +68,7 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
         setPhoto(url);
       }
       if (cancelled) return;
-      pose = new Pose({ locateFile: file => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + file });
+      pose = new Pose({ locateFile: file => '/pose/' + file });
       pose.setOptions({ modelComplexity: 1, smoothLandmarks: live, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
       pose.onResults(results => {
         if (!cancelled) callbacks.current.onResults(results, live, setStatus);

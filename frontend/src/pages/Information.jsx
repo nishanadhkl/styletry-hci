@@ -9,7 +9,7 @@ export function Privacy() {
       <p>After you choose a file or allow video, MediaPipe estimates body landmarks in your browser. Canvas combines the garment and image. StyleTry does not send frames, photos or landmarks to its API or save them in browser storage.</p>
       <p>Remove Photo or Stop Camera ends that preview. Changing modes and leaving the page also release the media. A downloaded preview stays on your device until you delete it.</p>
       <h2>What leaves the browser?</h2>
-      <p>Your browser contacts jsDelivr for pose software. Fonts and images can come from Google, Unsplash or product image hosts. Those services receive network information such as your IP address.</p>
+      <p>This site serves the pose software, fonts and example clothing images. If an admin adds a remote product image, your browser contacts that host and shares network information such as your IP address.</p>
       <p>The shop sends account details, searches, cart changes and orders to the API. PostgreSQL stores accounts, carts and orders including delivery addresses. Signing out clears the current login on this browser. It does not delete your account or orders.</p>
       <p>Login details including a token persist in local storage. Pending order details may remain in session storage. Sign out and close the tab on shared devices. Checkout sends transaction details to eSewa. Configured email services may receive order notifications.</p>
       <h2>How are suggestions chosen?</h2>

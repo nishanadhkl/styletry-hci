@@ -1,3 +1,6 @@
+import { placement, poseBox } from '../components/garments';
+import MannequinControls from '../components/MannequinControls';
+import { defaults, drawLiveFrame, LiveAdjustments } from '../components/LivePreview';
 import { useState, useRef, useEffect, useContext, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
@@ -66,7 +69,7 @@ const getFirstUsableVariant = (item) => {
   const variants = Array.isArray(item?.variants) ? item.variants : [];
   return variants.find((v) => v?.active !== false && v?.stockQuantity !== 0 && v?.imageUrl)
     || variants.find((v) => v?.active !== false && v?.stockQuantity !== 0)
-    || variants[0]
+
     || null;
 };
 
@@ -133,53 +136,17 @@ const getBottomPreviewFit = (gender = 'female') => {
   };
 };
 
-const calculatePoseFit = ({ leftShoulder, rightShoulder, leftHip, rightHip, product, clothingImg }) => {
-  const shoulderL = leftShoulder.x * CANVAS_W;
-  const shoulderR = rightShoulder.x * CANVAS_W;
-  const shoulderY = ((leftShoulder.y + rightShoulder.y) / 2) * CANVAS_H;
-  const shoulderWidth = Math.abs(shoulderR - shoulderL);
-  const shoulderCenterX = (shoulderL + shoulderR) / 2;
-  const hasVisibleHips = leftHip?.visibility > 0.35 && rightHip?.visibility > 0.35;
-  const detectedHipY = hasVisibleHips ? ((leftHip.y + rightHip.y) / 2) * CANVAS_H : shoulderY + shoulderWidth * 2.15;
-  const torsoHeight = clamp(detectedHipY - shoulderY, shoulderWidth * 1.25, shoulderWidth * 2.45);
-  const garmentType = getGarmentType(product);
-  const imageRatio = clothingImg?.naturalWidth ? clothingImg.naturalHeight / clothingImg.naturalWidth : 1.1;
-
-  let widthMultiplier = 1.55;
-  let minHeightFactor = 0.85;
-  let maxHeightFactor = 1.18;
-  let yLiftFactor = 0.1;
-
-  if (garmentType === 'jacket') {
-    widthMultiplier = 1.7;
-    maxHeightFactor = 1.28;
-  }
-
-  if (garmentType === 'dress') {
-    widthMultiplier = 1.55;
-    minHeightFactor = 1.45;
-    maxHeightFactor = 2.4;
-    yLiftFactor = 0.06;
-  }
-
-  const width = clamp(shoulderWidth * widthMultiplier, 90, CANVAS_W * 0.82);
-  const naturalHeight = width * imageRatio;
-  const height = clamp(
-    naturalHeight,
-    torsoHeight * minHeightFactor,
-    torsoHeight * maxHeightFactor
-  );
-  const x = clamp(shoulderCenterX - width / 2, 0, CANVAS_W - width);
-  const y = clamp(shoulderY - height * yLiftFactor, 0, CANVAS_H - height);
-
-  return {
-    pos: { x, y },
-    size: { w: width, h: height },
-  };
-};
-
 const getQuickPreviewFit = (bodyShape, product, clothingImg, gender = 'female') => {
+  const preset = placement(clothingImg);
+  if (preset) {
+    const width = Math.round(preset.width * SHAPE_CONFIGS[bodyShape].scaleX);
+    return {
+      pos: { x: Math.round((CANVAS_W - width) / 2), y: preset.y },
+      size: { w: width, h: preset.height },
+    };
+  }
   const garmentType = getGarmentType(product);
+  if (isLowerGarmentType(garmentType)) return getBottomPreviewFit(gender);
   const imageRatio = clothingImg?.naturalWidth ? clothingImg.naturalHeight / clothingImg.naturalWidth : 0.82;
   const femaleWidth = 168;
   const maleWidth = 174;
@@ -214,6 +181,7 @@ export default function TryOn() {
   const { product, variant } = location.state || {};
 
   const canvasRef = useRef(null);
+  const [adjustment, setAdjustment] = useState(defaults);
   const videoRef = useRef(null);
   const modelImgRef = useRef(null);
   const clothingImgRef = useRef(null);
@@ -285,7 +253,7 @@ export default function TryOn() {
     ctx.restore();
   };
 
-  // Draw the real mannequin asset. Body shape changes garment placement, not the mannequin image itself.
+  // Scale the mannequin and its preset clothing together.
   const drawModelCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     const modelImg = modelImgRef.current;
@@ -314,7 +282,9 @@ export default function TryOn() {
       const y = CANVAS_H - drawH - modelConfig.yOffset;
 
       ctx.save();
-      ctx.globalAlpha = 0.78;
+      // Lift the pale checker pattern behind the bundled mannequin to white.
+      if (gender === 'female') ctx.filter = 'brightness(1.16) contrast(1.08)';
+      ctx.globalAlpha = 0.86;
       ctx.drawImage(modelImg, source.x, source.y, source.w, source.h, x, y, drawW, drawH);
       ctx.restore();
     }
@@ -384,9 +354,7 @@ export default function TryOn() {
       clothingImgRef.current = img;
       setClothingLoaded(true);
       if (mode === 'model') {
-        const fit = isLowerGarmentType(selectedProductType)
-          ? getBottomPreviewFit(gender)
-          : getQuickPreviewFit(bodyShape, product, img, gender);
+        const fit = getQuickPreviewFit(bodyShape, product, img, gender);
         setClothingPos(fit.pos);
         setClothingSize(fit.size);
       }
@@ -399,7 +367,7 @@ export default function TryOn() {
     };
     img.src = clothingImage;
     return () => { img.onload = img.onerror = null; };
-  }, [clothingImage, mode, gender, product, selectedProductType]);
+  }, [clothingImage, mode, gender, product, bodyShape]);
 
   useEffect(() => {
     if (!product || !recommendationType) {
@@ -485,9 +453,7 @@ export default function TryOn() {
     img.onload = () => {
       bottomImgRef.current = img;
       setBottomLoaded(true);
-      const fit = isLowerGarmentType(recommendationType)
-        ? getBottomPreviewFit(gender)
-        : getQuickPreviewFit(bodyShape, selectedBottom?.product, img, gender);
+      const fit = getQuickPreviewFit(bodyShape, selectedBottom?.product, img, gender);
       setBottomPos(fit.pos);
       setBottomSize(fit.size);
     };
@@ -497,7 +463,8 @@ export default function TryOn() {
       showToast('Recommended bottom image failed to load.', 'error');
     };
     img.src = bottomImage;
-  }, [bottomImage, gender, bodyShape, recommendationType, selectedBottom]);
+    return () => { img.onload = img.onerror = null; };
+  }, [bottomImage, gender, bodyShape, recommendationType, selectedBottom, mode]);
 
   // Redraw when model or settings change
   useEffect(() => {
@@ -512,34 +479,25 @@ export default function TryOn() {
   function handlePose(results, live, setStatus) {
     const points = results.poseLandmarks;
     const ls = points?.[11], rs = points?.[12], lh = points?.[23], rh = points?.[24];
-    const ctx = canvasRef.current.getContext('2d');
     if (live) {
-      ctx.save();
-      ctx.translate(CANVAS_W, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(videoRef.current, 0, 0, CANVAS_W, CANVAS_H);
-      ctx.restore();
-    }
-    if (!(ls?.visibility > 0.5 && rs?.visibility > 0.5)) {
-      setStatus(live ? 'detecting' : 'error');
+      setStatus(drawLiveFrame(canvasRef.current, videoRef.current, points,
+        clothingImgRef.current, selectedProductType, adjustment));
       return;
     }
-    const mirror = point => point && ({ ...point, x: 1 - point.x });
-    const fit = calculatePoseFit({
-      leftShoulder: live ? mirror(rs) : ls, rightShoulder: live ? mirror(ls) : rs,
-      leftHip: live ? mirror(rh) : lh, rightHip: live ? mirror(lh) : rh,
-      product, clothingImg: clothingImgRef.current,
-    });
-    if (!live) {
-      setClothingPos(fit.pos);
-      setClothingSize(fit.size);
-    } else if (clothingImgRef.current?.naturalWidth) {
-      ctx.save();
-      ctx.globalAlpha = 0.88;
-      ctx.drawImage(clothingImgRef.current, fit.pos.x, fit.pos.y, fit.size.w, fit.size.h);
-      ctx.restore();
+    const lower = isLowerGarmentType(selectedProductType);
+    const [a, b] = lower ? [lh, rh] : [ls, rs];
+    if (!(a?.visibility > 0.5 && b?.visibility > 0.5)) {
+      setStatus('error');
+      return;
     }
-    setStatus('done');
+    const span = Math.hypot((a.x - b.x) * CANVAS_W, (a.y - b.y) * CANVAS_H);
+    const box = poseBox(clothingImgRef.current, selectedProductType, span);
+    setClothingPos({
+      x: Math.round(((a.x + b.x) * CANVAS_W - box.width) / 2),
+      y: Math.round((a.y + b.y) * CANVAS_H / 2 - box.anchor),
+    });
+    setClothingSize({ w: Math.round(box.width), h: Math.round(box.height) });
+    setStatus(lower ? 'hipLock' : 'done');
   }
 
   // Drag handlers
@@ -630,13 +588,9 @@ export default function TryOn() {
 
   const resetClothing = () => {
     const fit = mode === 'model'
-      ? isLowerGarmentType(selectedProductType)
-        ? getBottomPreviewFit(gender)
-        : getQuickPreviewFit(bodyShape, product, clothingImgRef.current, gender)
+      ? getQuickPreviewFit(bodyShape, product, clothingImgRef.current, gender)
       : { pos: { x: 100, y: 130 }, size: { w: 200, h: 220 } };
-    const bottomFit = isLowerGarmentType(recommendationType)
-      ? getBottomPreviewFit(gender)
-      : getQuickPreviewFit(bodyShape, selectedBottom?.product, bottomImgRef.current, gender);
+    const bottomFit = getQuickPreviewFit(bodyShape, selectedBottom?.product, bottomImgRef.current, gender);
 
     setClothingPos(fit.pos);
     setClothingSize(fit.size);
@@ -657,7 +611,7 @@ export default function TryOn() {
   }
 
   return (
-    <div style={{ maxWidth: '920px', margin: '0 auto', padding: '1.5rem 1rem' }}>
+    <div className="fitting">
       {toast && (
         <div role="status" style={{
           position: 'fixed', top: '20px', right: '20px', zIndex: 9999,
@@ -667,88 +621,42 @@ export default function TryOn() {
         }}>{toast.msg}</div>
       )}
 
-      {/* Header */}
-      <div style={{ marginBottom: '1.25rem' }}>
-        <h1 style={{ fontSize: '1.8rem', fontWeight: '800', margin: 0 }}>👔 Virtual Try-On</h1>
-        <p style={{ color: '#64748b', margin: '0.4rem 0 0 0', fontSize: '0.9rem' }}>
-          Approximate Visual Alignment · Lighting, posture and fabric can change the result. This preview cannot predict your size.
-        </p>
-      </div>
+      <header className="fit-heading">
+        <h1>Virtual Try-On</h1>
+        <p>Approximate Visual Alignment · This preview cannot predict your size.</p>
+      </header>
       <MediaControls mode={mode} status={poseStatus} onChange={(next, file) => {
         setClothingPos({ x: 100, y: 130 });
         setClothingSize({ w: 200, h: 220 });
         setIsDragging(false);
+        if (next === 'camera') {
+          setSelectedBottom(null);
+          setActiveLayer('top');
+        }
+        setAdjustment(defaults);
         changeMode(next, file);
       }} />
       {clothingImage && !clothingLoaded && <p role="status">Waiting for the garment image</p>}
 
-      {mode === 'model' && (
-        <p style={{
-          background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e',
-          padding: '0.6rem 0.9rem', borderRadius: '0.6rem', fontSize: '0.82rem',
-          margin: '-0.6rem 0 1.1rem 0',
-        }}>
-          Quick Preview uses a mannequin. You can explore without a photo or camera.
-        </p>
-      )}
-
-      <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-
-        {/* Canvas Column */}
-        <div style={{ flex: '0 0 auto' }}>
-          {/* Model Controls */}
-          {mode === 'model' && (
-            <div style={{ marginBottom: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <div>
-                <p style={{ fontSize: '0.78rem', fontWeight: '700', color: '#374151', margin: '0 0 0.3rem 0' }}>Gender</p>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  {genderOptions.map(([key, { label, icon }]) => (
-                    <button key={key} onClick={() => {
-                      setGender(key);
-                      const fit = getQuickPreviewFit(bodyShape, product, clothingImgRef.current, key);
-                      setClothingPos(fit.pos);
-                      setClothingSize(fit.size);
-                    }} style={{
-                      padding: '0.35rem 0.85rem', borderRadius: '999px', fontWeight: '600',
-                      border: '2px solid #4f46e5', cursor: 'pointer', fontSize: '0.8rem',
-                      background: gender === key ? '#4f46e5' : 'white',
-                      color: gender === key ? 'white' : '#4f46e5',
-                    }}>{icon} {label}</button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p style={{ fontSize: '0.78rem', fontWeight: '700', color: '#374151', margin: '0 0 0.3rem 0' }}>Body Shape</p>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  {Object.entries(SHAPE_CONFIGS).map(([key, { label, color, textColor }]) => (
-                    <button key={key} onClick={() => {
-                      setBodyShape(key);
-                    }} style={{
-                      padding: '0.35rem 0.85rem', borderRadius: '999px', fontWeight: '600',
-                      border: `2px solid ${textColor}`, cursor: 'pointer', fontSize: '0.8rem',
-                      background: bodyShape === key ? textColor : 'white',
-                      color: bodyShape === key ? 'white' : textColor,
-                    }}>{label}</button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+      <div className="fit-grid" data-mode={mode}>
+        <div className="fit-preview">
+          {mode === 'model' && <MannequinControls options={genderOptions} gender={gender} setGender={setGender}
+            shapes={SHAPE_CONFIGS} shape={bodyShape} setShape={setBodyShape} />}
 
           {/* Canvas */}
           <div style={{
             borderRadius: '1rem', overflow: 'hidden',
             border: '2px solid #e2e8f0',
             boxShadow: '0 4px 24px rgba(0,0,0,0.10)',
-            width: '280px', background: '#fff', position: 'relative',
+            width: '100%', background: '#fff', position: 'relative',
           }}>
             <video ref={videoRef} style={{ display: 'none' }} playsInline muted />
-            <canvas
+            <canvas key={mode}
               role="img" aria-label={product.name + " clothing preview"} ref={canvasRef}
-              width={CANVAS_W}
-              height={CANVAS_H}
+              width={mode === 'camera' ? 640 : CANVAS_W}
+              height={mode === 'camera' ? 480 : CANVAS_H}
               style={{
-                width: '280px', height: '420px', display: 'block',
+                width: '100%', height: 'auto', display: 'block',
                 cursor: mode === 'camera' ? 'default' : (isDragging ? 'grabbing' : 'grab'),
               }}
               onMouseDown={handleMouseDown}
@@ -770,13 +678,14 @@ export default function TryOn() {
               </div>
             )}
           </div>
-          <p style={{ color: '#94a3b8', fontSize: '0.72rem', textAlign: 'center', marginTop: '0.4rem' }}>
-            {mode === 'camera' ? 'Live camera preview' : '💡 Drag clothing to reposition'}
+          {mode === 'camera' && <LiveAdjustments value={adjustment} onChange={setAdjustment} />}
+          <p style={{ color: '#475569', fontSize: '0.72rem', textAlign: 'center', marginTop: '0.4rem' }}>
+            {mode === 'camera' ? 'Live Camera shows the selected product only. Step back if the garment extends beyond the frame.' : 'Drag a garment or use the sliders to move it.'}
           </p>
         </div>
 
         {/* Controls Column */}
-        <div style={{ flex: '1', minWidth: '220px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
           {/* Product Info */}
           <div style={{ background: 'white', borderRadius: '1rem', padding: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
@@ -784,7 +693,7 @@ export default function TryOn() {
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
               {product.imageUrl && (
                 <img src={product.imageUrl} alt={product.name}
-                  style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '0.5rem', border: '1px solid #e2e8f0' }} />
+                  style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '0.5rem', border: '1px solid #e2e8f0' }} />
               )}
               <div>
                 <p style={{ fontWeight: '700', margin: 0, fontSize: '0.88rem' }}>{product.name}</p>
@@ -800,7 +709,7 @@ export default function TryOn() {
               <div>
                 <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800' }}>Complete the Look</h3>
                 <p style={{ margin: '0.15rem 0 0', color: '#64748b', fontSize: '0.75rem' }}>
-                  {recommendationType ? `Recommended ${recommendationLabel} for this item` : 'This item is already a complete outfit'}
+                  {mode === 'camera' ? 'Switch to Quick Preview to layer a second item.' : recommendationType ? `Recommended ${recommendationLabel} for this item` : 'This item is already a complete outfit'}
                 </p>
               </div>
               {selectedBottom && (
@@ -835,47 +744,26 @@ export default function TryOn() {
               </p>
             ) : recommendations.length === 0 ? (
               <p style={{ margin: 0, color: '#64748b', fontSize: '0.8rem' }}>
-                Add {recommendationLabel} in Admin Products to show outfit suggestions.
+                No matching pieces are available right now.
               </p>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.65rem' }}>
+              <div className="matches">
                 {recommendations.map((item) => {
                   const active = selectedBottom?.variant?.id === item.variant.id;
                   const previewImage = item.variant.imageUrl || item.product.imageUrl;
                   return (
-                    <button
-                      aria-pressed={active} key={`${item.product.id}-${item.variant.id}`}
-                      type="button"
+                    <button disabled={mode === 'camera'} aria-pressed={active} key={item.variant.id}
                       onClick={() => {
                         setSelectedBottom(item);
                         setActiveLayer('bottom');
-                      }}
-                      style={{
-                        textAlign: 'left',
-                        border: active ? '2px solid #4f46e5' : '1px solid #e2e8f0',
-                        background: active ? '#eef2ff' : '#ffffff',
-                        borderRadius: '0.65rem',
-                        padding: '0.55rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <div style={{ display: 'flex', gap: '0.55rem', alignItems: 'center' }}>
-                        {previewImage ? (
-                          <img
-                            src={previewImage}
-                            alt={item.product.name}
-                            style={{ width: '42px', height: '42px', objectFit: 'cover', borderRadius: '0.45rem', border: '1px solid #e2e8f0' }}
-                          />
-                        ) : (
-                          <div style={{ width: '42px', height: '42px', borderRadius: '0.45rem', background: '#f1f5f9', display: 'grid', placeItems: 'center' }}>👖</div>
-                        )}
-                        <div style={{ minWidth: 0 }}>
-                          <p style={{ margin: 0, fontSize: '0.78rem', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.product.name}</p>
-                          <p style={{ margin: '0.1rem 0 0', fontSize: '0.7rem', color: '#64748b' }}>{item.variant.size} • {item.variant.color}</p>
-                          <p style={{ margin: '0.1rem 0 0', fontSize: '0.72rem', color: '#4f46e5', fontWeight: '800' }}>Rule-based match score {item.score}/100</p>
-                          <small>{item.explanation}</small>
-                        </div>
-                      </div>
+                      }}>
+                      {previewImage && <img src={previewImage} alt="" />}
+                      <span>
+                        <strong>{item.product.name}</strong> · {item.variant.size} · {item.variant.color}
+                        {active && <b> ✓ Selected</b>}
+                        <b>Rule-based match score {item.score}/100</b>
+                        <small>{item.explanation}</small>
+                      </span>
                     </button>
                   );
                 })}
@@ -894,7 +782,7 @@ export default function TryOn() {
                     { key: 'bottom', label: 'Recommended Item' },
                   ].map((layer) => (
                     <button
-                      key={layer.key}
+                      key={layer.key} aria-pressed={activeLayer === layer.key}
                       type="button"
                       onClick={() => setActiveLayer(layer.key)}
                       style={{
@@ -971,7 +859,7 @@ export default function TryOn() {
                 width: '100%', padding: '0.5rem', background: '#f1f5f9',
                 border: '1px solid #e2e8f0', borderRadius: '0.5rem',
                 fontWeight: '600', cursor: 'pointer', fontSize: '0.8rem', marginTop: '0.4rem',
-              }}>🔄 Reset Position</button>
+              }}>Reset Position</button>
             </div>
           )}
 
@@ -986,13 +874,13 @@ export default function TryOn() {
               padding: '0.85rem', background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
               color: 'white', border: 'none', borderRadius: '0.75rem',
               fontWeight: '700', cursor: 'pointer', fontSize: '0.95rem',
-            }}>{addingToCart ? 'Adding...' : '🛒 Add to Cart'}</button>
+            }}>{addingToCart ? 'Adding...' : selectedBottom ? 'Add both items to cart' : 'Add to Cart'}</button>
             {mode !== 'camera' && (
               <button onClick={handleDownload} style={{
-                padding: '0.85rem', background: '#10b981', color: 'white',
+                padding: '0.85rem', background: '#17634d', color: 'white',
                 border: 'none', borderRadius: '0.75rem', fontWeight: '700',
                 cursor: 'pointer', fontSize: '0.95rem',
-              }}>📥 Download Result</button>
+              }}>Download preview</button>
             )}
             <button onClick={() => navigate(-1)} style={{
               padding: '0.85rem', background: 'white', color: '#4f46e5',

@@ -15,6 +15,7 @@ function Navbar() {
 
   const handleSearch = (e) => {
     e.preventDefault();
+    setIsMenuOpen(false);
     if (searchQuery.trim()) {
       navigate(`/shop?q=${encodeURIComponent(searchQuery.trim())}`);
     }
@@ -32,13 +33,10 @@ function Navbar() {
           <NavLink to="/" className="navbar__logo">
             StyleTry
           </NavLink>
-          <span className="navbar__tagline">Fashion for every look</span>
+          <span className="navbar__tagline">Virtual fitting room</span>
         </div>
 
         <form onSubmit={handleSearch} className="navbar__search-form">
-          <button type="button" className="navbar__category-button">
-            All
-          </button>
           <input
             type="text"
             aria-label="Search products"
@@ -67,12 +65,12 @@ function Navbar() {
             </div>
           ) : (
             <NavLink to="/login" className="navbar__action-link">
-              Hello, Sign in
+              Sign in
             </NavLink>
           )}
 
           <NavLink to="/cart" className="navbar__cart">
-            <span className="navbar__cart-icon">🛒</span>
+            <span className="navbar__cart-icon">🛍</span>
             <span className="navbar__cart-label">Cart</span>
             {cartCount > 0 && (
               <span className="navbar__cart-count">{cartCount > 99 ? '99+' : cartCount}</span>
@@ -96,6 +94,7 @@ function Navbar() {
         <NavLink to="/" className={({ isActive }) => `navbar__link${isActive ? ' navbar__link--active' : ''}`} onClick={() => setIsMenuOpen(false)}>
           Home
         </NavLink>
+        <NavLink end to="/shop" className="navbar__link" onClick={() => setIsMenuOpen(false)}>Shop all</NavLink>
         <NavLink to="/shop/men" className={({ isActive }) => `navbar__link${isActive ? ' navbar__link--active' : ''}`} onClick={() => setIsMenuOpen(false)}>
           Men
         </NavLink>

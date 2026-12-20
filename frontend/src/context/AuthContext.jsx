@@ -69,6 +69,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    sessionStorage.removeItem('pendingOrderConfirmation');
     setUser(null);
     localStorage.removeItem('user');
     localStorage.removeItem('userToken');

@@ -18,3 +18,4 @@ node_modules/
 dist/
 target/
 coverage/
+/frontend/public/pose/

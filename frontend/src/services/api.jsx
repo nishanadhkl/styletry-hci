@@ -33,8 +33,6 @@ API.interceptors.request.use(
       config.headers.Authorization = `Bearer ${adminToken}`;
     } else if (userToken) {
       config.headers.Authorization = `Bearer ${userToken}`;
-    } else if (adminToken) {
-      config.headers.Authorization = `Bearer ${adminToken}`;
     }
 
     return config;

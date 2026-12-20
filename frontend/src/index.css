@@ -1,11 +1,10 @@
 /* ===========================
    DESIGN TOKENS
    =========================== */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display Variable', Georgia, serif;
+  --font-body: 'DM Sans Variable', system-ui, sans-serif;
 
   --clr-primary: #2d1b69;
   --clr-primary-mid: #4c3b9e;
@@ -1856,7 +1855,7 @@ tr:hover { background: var(--clr-lighter); }
   font-size: 1.05rem;
   line-height: 1.7;
 }
-.reading h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 2.4rem; }
+.reading h1 { font-family: 'Playfair Display Variable', Georgia, serif; font-size: 2.4rem; }
 .reading h2 { margin: 1.6rem 0 .4rem; font-size: 1.25rem; }
 .reading p, .reading li, .media-controls p { margin: .6rem 0; }
 .reading ul { padding-left: 1.25rem; }
@@ -1885,3 +1884,15 @@ tr:hover { background: var(--clr-lighter); }
 }
 .media-controls dialog::backdrop { background: #171731aa; }
 .pose-guide p { margin-top: .7rem; line-height: 1.5; }
+.live-adjustments {
+  margin: 1rem 0 .6rem;
+  padding: 1rem;
+  border: 1px solid #ddd9ed;
+  border-radius: 1rem;
+  background: white;
+  color: #273248;
+}
+.live-adjustments legend { font-weight: 700; }
+.live-adjustments label { display: block; font-size: .9rem; }
+.live-adjustments input { width: 100%; margin: .5rem 0 1rem; accent-color: #4338ca; }
+.live-adjustments button { padding: .55rem; color: #37308a; background: #eef2ff; border: none; border-radius: .4rem; cursor: pointer; }

@@ -38,3 +38,12 @@ Spring MVC controllers use services and JPA repositories. Security permits catal
 - Dismissed the camera dialog with Escape and observed no media tracks. Chose public/models/female.png through the notice. With the detection input scaled to the canvas proportions, the detector reported shoulders. Used Remove Photo.
 - Instrumented browser media tracks with simulated video. One track opened at a time. Stop Camera, Quick Preview and navigation to Privacy Center each changed the active track to ended. Simulated permission denial returned to the mannequin.
 - These observations cover a local Chrome session. They do not establish real-world accuracy, browser compatibility or accessibility conformance.
+
+## Expanded HCI branch on Apple Silicon
+
+- The local schema held two products before the catalog expansion. After the context test, package test and application restart it held 12 distinct products. Existing records and order history were retained. Category checks found 4 men's pieces, 8 women's pieces, 3 sale items and 4 new arrivals.
+- Inspected all 12 mannequin previews in Chrome. Adjusted the bundled PNG placement presets and tested the Black Top and Cream Skirt pairing. Checked the home, shop, detail and preview screens at 390 and 1200 CSS pixels.
+- The user observed movement tracking on a physical Mac camera before the latest alignment changes. Afterward, simulated video and a mannequin stream exercised aspect ratio, placement and adjustment controls. The latest camera changes still need a physical-device evaluation. No personal images are included here.
+- Ran registration, login, cart, sandbox initiation, order history, admin login, product editor, variants, orders and users again using synthetic records. Blocked external payment submission. No payment settlement or email delivery was tested.
+- Ran the Vite build, Maven test and package, and the repeatable Chrome demo test. The browser test loaded the local pose model with external requests blocked. The test does not cover every route, remote catalog images or an independently hosted deployment.
+- A clean npm install and npm audit reported zero known vulnerabilities in the updated frontend dependency tree at test time. This result supersedes the original npm findings above. It does not cover Maven dependencies or replace a security review.

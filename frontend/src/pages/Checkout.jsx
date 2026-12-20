@@ -70,6 +70,7 @@ const handleSubmit = async (e) => {
   }
 
   setLoading(true);
+  let saved = false;
   try {
     const shippingAddress = `${formData.address}, ${formData.city} ${formData.postalCode}`;
     const orderPayload = {
@@ -85,6 +86,7 @@ const handleSubmit = async (e) => {
     const data = response.data?.data || response.data;
 
     if (response.status >= 200 && response.status < 300) {
+      saved = true;
       const orderData = {
         orderNumber: `ORD-${data.id || Date.now()}`,
         items,
@@ -106,8 +108,9 @@ const handleSubmit = async (e) => {
       submitEsewaForm(paymentResponse.data?.data || paymentResponse.data);
     }
   } catch (err) {
-    console.error('Order error:', err);
-    setErrors({ submit: err.response?.data?.message || 'Failed to place order. Please try again.' });
+    setErrors({ submit: saved
+      ? 'Your order was saved, but payment could not start. Check My Orders before trying again.'
+      : 'Checkout could not finish. Check My Orders before trying again.' });
   } finally {
     setLoading(false);
   }
@@ -302,6 +305,7 @@ const handleSubmit = async (e) => {
               </p>
             </div>
 
+            {errors.submit && <p role="alert" className="form-error">{errors.submit}</p>}
             <div className="checkout-actions">
               <button
                 type="button"
