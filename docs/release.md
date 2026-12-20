@@ -1,6 +1,6 @@
 # Pre-deployment checklist
 
-This application runs locally. No deployment has been authorized.
+For the standalone educational site, see the [Pages guide](pages.md). The checklist below applies to the full shop. This application runs locally. No deployment has been authorized.
 
 | Location | Configuration to prepare |
 | --- | --- |

@@ -1,0 +1,47 @@
+name: Publish educational demo
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: Public release and image permissions confirmed
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency: pages
+jobs:
+  build:
+    if: inputs.approved && github.repository == 'nishanadhkl/styletry-hci' && github.ref == 'refs/heads/hci-privacy-extension'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run build:pages
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/pages &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:4173/styletry-hci/ >/dev/null
+          npm run test:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/pages/styletry-hci
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v4

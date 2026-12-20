@@ -16,8 +16,9 @@ const placements = {
 
 export function placement(image) {
   const src = image?.getAttribute('src');
-  if (!src?.startsWith('/models/')) return null;
-  const box = placements[src.slice(8)];
+  const prefix = import.meta.env.BASE_URL + 'models/';
+  if (!src?.startsWith(prefix)) return null;
+  const box = placements[src.slice(prefix.length)];
   if (!box) return null;
   // The mannequin neck sits higher than the shoulder-relative photo anchor.
   const [width, height, y, poseY = y] = box;

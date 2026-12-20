@@ -57,3 +57,7 @@ The browser test selects a small Onyx Jacket and verifies that an available smal
 The local Chrome demo test exercised both AB and BA, checked paragraph counts and matching text after whitespace normalization, dismissed with Escape and verified focus returned. Both simulated layouts started and stopped via keyboard with zero captured tracks and empty local and session storage. The three Privacy Center buttons changed the explanation. In the fitting room, a simulated visibility change ended a fake camera track. This check does not exercise physical hardware or OS background behavior.
 
 Inspected the proposal and practice layouts at desktop and narrow widths. These checks establish neither participant understanding nor an accessibility certification.
+
+## Static educational build
+
+Served the production output under /styletry-hci/ with a plain local HTTP server, without rewriting routes. Chrome opened and refreshed 12 garment links, paired the Black Top with the Cream Skirt, detected shoulders on a bundled sample, started and stopped simulated camera video and exercised practice controls. At 375 CSS pixels the tested pages had no horizontal overflow. The test observed no off-site requests, HTTP writes or local/session storage entries in these paths. GitHub hosting, real mobile hardware and participants were outside this test.

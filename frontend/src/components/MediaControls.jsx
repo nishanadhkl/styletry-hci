@@ -21,6 +21,8 @@ export default function MediaControls({ mode, status, onChange }) {
   return (
     <section aria-label="Preview controls" className="media-controls">
       <button aria-pressed={mode === 'model'} onClick={() => onChange('model')}>Quick Preview</button>
+      {import.meta.env.MODE === 'pages' && mode === 'model' &&
+        <button onClick={() => onChange('photo', 'sample')}>Run pose detection on a sample</button>}
       <button aria-haspopup="dialog" onClick={() => explain(false)}>Upload Photo</button>
       <input hidden ref={picker} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Preview photo"
         onChange={event => {

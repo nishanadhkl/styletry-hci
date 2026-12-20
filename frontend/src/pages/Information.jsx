@@ -32,11 +32,17 @@ export function Privacy() {
           </dl>
         </div>
       </section>
+      {import.meta.env.MODE === 'pages' ? <>
+        <h2>What leaves this browser?</h2>
+        <p>The host receives normal web requests, including your IP address, for the site, clothing and pose model. The demo has no shopping API, sign-in or analytics. It keeps no preview history. Delete downloaded images separately on shared devices.</p>
+        <p>This assumes you trust the delivered code and browser. Extensions and screen recording are outside the demo’s control. A browser may remember camera permission after the video stops.</p>
+      </> : <>
       <h2>What does the shop receive?</h2>
       <p>Browsing and searching contact the shop API. The site serves the sample clothing images, fonts and pose software. A product image added from another website can share your IP address with that host.</p>
       <p>If you sign in, your account, cart and orders can be stored in PostgreSQL. Orders include delivery addresses. Checkout sends transaction details to eSewa. A configured email service may receive order notifications.</p>
       <h2>Using a shared computer?</h2>
       <p>Sign out and close the tab. The browser keeps a login token in local storage and may hold pending order details in session storage. Signing out clears your shopper login and pending confirmation here. Your account and saved orders remain on the server. Delete downloaded previews separately.</p>
+      </>}
       <h2>Does a photo change my recommendations?</h2>
       <p>No. The shortlist uses catalog labels, the selected product and mannequin choice. The score uses clothing categories, color rules, preview images and active listings. It cannot tell which size to buy.</p>
       <footer><Link to="/shop">Explore the collection →</Link><Link to="/research">Research proposal →</Link></footer>
@@ -103,7 +109,7 @@ export function NoticePractice() {
       <h1>Camera preview</h1>
       <p>No webcam is used. These controls simulate the fitting room with a sample image. This page does not save your choices.</p>
       <div className="sample">
-        {running ? <img src="/models/female.png" alt="Sample mannequin standing in for a video feed" /> : <span>Preview off</span>}
+        {running ? <img src={import.meta.env.BASE_URL + 'models/female.png'} alt="Sample mannequin standing in for a video feed" /> : <span>Preview off</span>}
       </div>
       <div className="media-controls">
         <button ref={control} className={running ? 'stop' : 'proceed'}

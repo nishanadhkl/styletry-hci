@@ -2,6 +2,12 @@
 
 **A Human-Centered, Privacy-Aware Virtual Try-On Platform**
 
+**What does a virtual fitting room need to see?** Explore how shoppers can understand camera use, control a preview and interpret a recommendation. The prototype combines browser-based pose estimation, an interactive notice comparison and a proposed usability study.
+
+[Educational demo and local preview](docs/pages.md) · [Study protocol](docs/study-protocol.md) · [Test evidence](docs/verification.md)
+
+![Educational demo showing the garment gallery and three research questions](docs/showcase.png)
+
 ## Overview
 
 StyleTry began as a BCA full-stack fashion e-commerce project. This independent snapshot is the starting point for a human-centered research prototype. The original projects retain their own histories. The main branch preserves the baseline. The hci-privacy-extension branch contains the research prototype.

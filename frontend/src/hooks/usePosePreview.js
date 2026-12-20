@@ -59,7 +59,9 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
         video.srcObject = stream;
         await video.play();
       } else {
-        url = URL.createObjectURL(source.file);
+        url = source.file === 'sample'
+          ? import.meta.env.BASE_URL + 'models/female.png'
+          : URL.createObjectURL(source.file);
         image = new Image();
         image.src = url;
         await image.decode();
@@ -68,7 +70,7 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
         setPhoto(url);
       }
       if (cancelled) return;
-      pose = new Pose({ locateFile: file => '/pose/' + file });
+      pose = new Pose({ locateFile: file => import.meta.env.BASE_URL + 'pose/' + file });
       pose.setOptions({ modelComplexity: 1, smoothLandmarks: live, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
       pose.onResults(results => {
         if (!cancelled) callbacks.current.onResults(results, live, setStatus);
@@ -109,7 +111,7 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
       window.removeEventListener('pagehide', endVideo);
       cancelled = true;
       release();
-      if (url) URL.revokeObjectURL(url);
+      if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
       canvas?.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     };
   }, [source, videoRef, canvasRef]);
