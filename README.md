@@ -1,10 +1,12 @@
 # StyleTry-HCI
 
-**A Human-Centered, Privacy-Aware Virtual Try-On Platform**
+[**Try the live demo**](https://nishanadhkl.github.io/styletry-hci/) · [Compare notices](https://nishanadhkl.github.io/styletry-hci/#/research/practice?order=AB) · [View the research proposal](https://nishanadhkl.github.io/styletry-hci/#/research)
+
+No installation or account required. Select **Try an outfit** and **Run pose detection on a sample** to see the model work without a webcam.
 
 **What does a virtual fitting room need to see?** Explore how shoppers can understand camera use, control a preview and interpret a recommendation. The prototype combines browser-based pose estimation, an interactive notice comparison and a proposed usability study.
 
-[Educational demo and local preview](docs/pages.md) · [Study protocol](docs/study-protocol.md) · [Test evidence](docs/verification.md)
+[Demo walkthrough](docs/pages.md) · [Study protocol](docs/study-protocol.md) · [Test evidence](docs/verification.md)
 
 ![Educational demo showing the garment gallery and three research questions](docs/showcase.png)
 
@@ -20,7 +22,7 @@ StyleTry began as a BCA full-stack fashion e-commerce project. This independent 
 
 A React 18 application built with Vite uses React Router for navigation and Axios for HTTP requests. Spring Boot 3.5 serves the REST API. Spring Security checks JWTs and admin roles. JPA and Hibernate manage the PostgreSQL schema. MediaPipe Pose and HTML5 Canvas run in the browser.
 
-## Current features
+## Full-stack features available locally
 
 - Register, sign in, browse products, select a size and color variant, and add it to the cart.
 - Preview a garment on a mannequin and see a suggested pairing.
@@ -29,7 +31,7 @@ A React 18 application built with Vite uses React Router for navigation and Axio
 
 ## Preview controls
 
-Open [Privacy Center](http://localhost:5173/privacy) for the data flow or [Research](http://localhost:5173/research) for the proposed study. Start with Quick Preview. Upload Photo and Live Camera open a notice before the file picker or video request. Remove Photo and Stop Camera return to the mannequin. Changing modes or leaving the page also releases the media. Downloads remain on your device.
+Open [Privacy Center](https://nishanadhkl.github.io/styletry-hci/#/privacy) for the data flow or [Research](https://nishanadhkl.github.io/styletry-hci/#/research) for the proposed study. Start with Quick Preview. Upload Photo and Live Camera open a notice before the file picker or video request. Remove Photo and Stop Camera return to the mannequin. Changing modes or leaving the page also releases the media. Downloads remain on your device.
 
 ## Virtual try-on
 
@@ -55,8 +57,8 @@ Run `npm run build` inside frontend. With both development servers running and C
 
 Human-Computer Interaction questions include how well people understand camera and image use, whether they can stop processing, and how explanations affect trust. The prototype explores usable privacy, transparency, user control, responsible AI communication and keyboard accessibility. No participant study is running.
 
-Rehearse the camera notice with [paragraph first](http://localhost:5173/research/practice?order=AB) or [sections first](http://localhost:5173/research/practice?order=BA). Both use a sample mannequin without requesting a webcam. See the [moderator script](docs/study-protocol.md), [blank scoring sheet](docs/session-sheet.md) and [presentation walkthrough](docs/demo.md). In the real fitting room, hiding the tab stops live video.
+Rehearse the camera notice with [paragraph first](https://nishanadhkl.github.io/styletry-hci/#/research/practice?order=AB) or [sections first](https://nishanadhkl.github.io/styletry-hci/#/research/practice?order=BA). Both use a sample mannequin without requesting a webcam. See the [moderator script](docs/study-protocol.md), [blank scoring sheet](docs/session-sheet.md) and [presentation walkthrough](docs/demo.md). In the real fitting room, hiding the tab stops live video.
 
 ## Limitations
 
-Use synthetic data. The app stores sign-in tokens in browser local storage and pending checkout details in session storage. The frontend serves the sample images, fonts and MediaPipe assets. Remote images added through admin can contact other hosts. Live mode tracks a single garment. The overlay does not model fabric or occlusion. The payment flow creates orders before payment and lacks verified settlement. Do not accept real payments. Deployment requires dependency review, origin configuration, hosted database secrets and separate payment and mail settings. No public deployment is configured.
+Use synthetic data. The app stores sign-in tokens in browser local storage and pending checkout details in session storage. The frontend serves the sample images, fonts and MediaPipe assets. Remote images added through admin can contact other hosts. Live mode tracks a single garment. The overlay does not model fabric or occlusion. The payment flow creates orders before payment and lacks verified settlement. Do not accept real payments. Deployment requires dependency review, origin configuration, hosted database secrets and separate payment and mail settings. Only the static educational demo is published. The full shop runs locally.

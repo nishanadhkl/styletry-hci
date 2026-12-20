@@ -61,3 +61,7 @@ Inspected the proposal and practice layouts at desktop and narrow widths. These 
 ## Static educational build
 
 Served the production output under /styletry-hci/ with a plain local HTTP server, without rewriting routes. Chrome opened and refreshed 12 garment links, paired the Black Top with the Cream Skirt, detected shoulders on a bundled sample, started and stopped simulated camera video and exercised practice controls. At 375 CSS pixels the tested pages had no horizontal overflow. The test observed no off-site requests, HTTP writes or local/session storage entries in these paths. GitHub hosting, real mobile hardware and participants were outside this test.
+
+## Public Pages verification
+
+[GitHub Actions deployment](https://github.com/nishanadhkl/styletry-hci/actions/runs/50691904987) built and published revision cb4053f. A fresh Chrome session ran the Pages checks against the [public HTTPS site](https://nishanadhkl.github.io/styletry-hci/) without signing in. All 12 garment links, the sample pose, simulated camera, narrow layout checks and practice flow passed. The test allowed only site GET requests and local blob or data URLs. This verifies the hosted paths described above. Physical camera and participant testing remain separate.

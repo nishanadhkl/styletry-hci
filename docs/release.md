@@ -1,6 +1,6 @@
 # Pre-deployment checklist
 
-For the standalone educational site, see the [Pages guide](pages.md). The checklist below applies to the full shop. This application runs locally. No deployment has been authorized.
+For the standalone educational site, see the [Pages guide](pages.md). The checklist below applies to the full shop. This application runs locally. The full shop has not been deployed.
 
 | Location | Configuration to prepare |
 | --- | --- |
@@ -14,4 +14,4 @@ Before sharing a hosted demo, replace loopback-only CORS entries in SecurityConf
 
 Before accepting payments, compute totals from server records, validate return destinations, verify settlement with the provider and make order and inventory transitions safe to retry. The current sandbox initiation does not establish payment success.
 
-Repository visibility and hosting are separate decisions. Obtain explicit approval before making the repository public or deploying.
+The public release covers this repository and its static demonstration. Obtain separate approval before deploying the backend.
