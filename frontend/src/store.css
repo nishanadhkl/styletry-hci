@@ -104,3 +104,6 @@ body { background: #faf9f7; }
 @media(min-width: 761px) {
   .fit-grid[data-mode=camera] { grid-template-columns: 1.2fr 1fr; }
 }
+.pairing button { width: 100%; }
+.pairing label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem .25rem; font-size: .88rem; font-weight: 600; }
+.pairing select { max-width: 100%; padding: .55rem; border: 1px solid #afa2cc; border-radius: .5rem; background: white; color: #33294c; font: inherit; }

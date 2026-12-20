@@ -1,4 +1,5 @@
-import { placement, poseBox } from '../components/garments';
+import PairingChoice from '../components/PairingChoice';
+import { placement, photoGuides, photoFit } from '../components/garments';
 import MannequinControls from '../components/MannequinControls';
 import { defaults, drawLiveFrame, LiveAdjustments } from '../components/LivePreview';
 import { useState, useRef, useEffect, useContext, useCallback } from 'react';
@@ -63,14 +64,6 @@ const inferGender = (item) => {
   if (/(women|woman|female|ladies|girl|girls)/.test(text)) return 'female';
   if (/(men|man|male|boys|boy)/.test(text)) return 'male';
   return 'unisex';
-};
-
-const getFirstUsableVariant = (item) => {
-  const variants = Array.isArray(item?.variants) ? item.variants : [];
-  return variants.find((v) => v?.active !== false && v?.stockQuantity !== 0 && v?.imageUrl)
-    || variants.find((v) => v?.active !== false && v?.stockQuantity !== 0)
-
-    || null;
 };
 
 const isBottomProduct = (item) => ['bottom', 'skirt'].includes(getGarmentType(item));
@@ -180,6 +173,7 @@ export default function TryOn() {
   const { addToCart } = useContext(CartContext);
   const { product, variant } = location.state || {};
 
+  const [guides, setGuides] = useState(null);
   const canvasRef = useRef(null);
   const [adjustment, setAdjustment] = useState(defaults);
   const videoRef = useRef(null);
@@ -404,8 +398,11 @@ export default function TryOn() {
             }
           }
 
-          const productWithVariants = { ...item, variants };
-          const usableVariant = getFirstUsableVariant(productWithVariants);
+          const available = variants.filter(v => v.active !== false && v.stockQuantity > 0);
+          const productWithVariants = { ...item, variants: available };
+          const usableVariant = available.find(v => v.size === variant?.size && v.imageUrl)
+            ?? available.find(v => v.size === variant?.size)
+            ?? available.find(v => v.imageUrl) ?? available[0];
           if (!usableVariant) return null;
 
           return {
@@ -453,7 +450,7 @@ export default function TryOn() {
     img.onload = () => {
       bottomImgRef.current = img;
       setBottomLoaded(true);
-      const fit = getQuickPreviewFit(bodyShape, selectedBottom?.product, img, gender);
+      const fit = pairedFit(img);
       setBottomPos(fit.pos);
       setBottomSize(fit.size);
     };
@@ -464,7 +461,7 @@ export default function TryOn() {
     };
     img.src = bottomImage;
     return () => { img.onload = img.onerror = null; };
-  }, [bottomImage, gender, bodyShape, recommendationType, selectedBottom, mode]);
+  }, [bottomImage, gender, bodyShape, recommendationType, selectedBottom?.product, mode, guides]);
 
   // Redraw when model or settings change
   useEffect(() => {
@@ -476,28 +473,35 @@ export default function TryOn() {
   }, [mode, uploadedPhoto, clothingPos, clothingSize, bottomPos, bottomSize, opacity, clothingLoaded, bottomLoaded, selectedBottom]);
 
 
+  function pairedFit(img) {
+    if (mode === 'photo') {
+      const fit = photoFit(guides, recommendationType, img);
+      if (fit) return fit;
+    }
+    return getQuickPreviewFit(bodyShape, selectedBottom?.product, img, gender);
+  }
+
+  useEffect(() => {
+    if (mode !== 'photo' || !clothingLoaded) return;
+    const fit = photoFit(guides, selectedProductType, clothingImgRef.current);
+    if (fit) {
+      setClothingPos(fit.pos);
+      setClothingSize(fit.size);
+    }
+  }, [guides, mode, clothingLoaded, selectedProductType]);
+
   function handlePose(results, live, setStatus) {
     const points = results.poseLandmarks;
-    const ls = points?.[11], rs = points?.[12], lh = points?.[23], rh = points?.[24];
     if (live) {
       setStatus(drawLiveFrame(canvasRef.current, videoRef.current, points,
         clothingImgRef.current, selectedProductType, adjustment));
       return;
     }
+    const detected = photoGuides(points, CANVAS_W, CANVAS_H);
+    setGuides(detected);
     const lower = isLowerGarmentType(selectedProductType);
-    const [a, b] = lower ? [lh, rh] : [ls, rs];
-    if (!(a?.visibility > 0.5 && b?.visibility > 0.5)) {
-      setStatus('error');
-      return;
-    }
-    const span = Math.hypot((a.x - b.x) * CANVAS_W, (a.y - b.y) * CANVAS_H);
-    const box = poseBox(clothingImgRef.current, selectedProductType, span);
-    setClothingPos({
-      x: Math.round(((a.x + b.x) * CANVAS_W - box.width) / 2),
-      y: Math.round((a.y + b.y) * CANVAS_H / 2 - box.anchor),
-    });
-    setClothingSize({ w: Math.round(box.width), h: Math.round(box.height) });
-    setStatus(lower ? 'hipLock' : 'done');
+    const anchor = lower ? detected.hips : detected.shoulders;
+    setStatus(anchor ? (lower ? 'hipLock' : 'done') : 'error');
   }
 
   // Drag handlers
@@ -589,8 +593,9 @@ export default function TryOn() {
   const resetClothing = () => {
     const fit = mode === 'model'
       ? getQuickPreviewFit(bodyShape, product, clothingImgRef.current, gender)
-      : { pos: { x: 100, y: 130 }, size: { w: 200, h: 220 } };
-    const bottomFit = getQuickPreviewFit(bodyShape, selectedBottom?.product, bottomImgRef.current, gender);
+      : photoFit(guides, selectedProductType, clothingImgRef.current)
+        ?? { pos: { x: 100, y: 130 }, size: { w: 200, h: 220 } };
+    const bottomFit = pairedFit(bottomImgRef.current);
 
     setClothingPos(fit.pos);
     setClothingSize(fit.size);
@@ -626,6 +631,8 @@ export default function TryOn() {
         <p>Approximate Visual Alignment · This preview cannot predict your size.</p>
       </header>
       <MediaControls mode={mode} status={poseStatus} onChange={(next, file) => {
+        if (mode === next && !file) return;
+        setGuides(null);
         setClothingPos({ x: 100, y: 130 });
         setClothingSize({ w: 200, h: 220 });
         setIsDragging(false);
@@ -748,25 +755,24 @@ export default function TryOn() {
               </p>
             ) : (
               <div className="matches">
-                {recommendations.map((item) => {
-                  const active = selectedBottom?.variant?.id === item.variant.id;
-                  const previewImage = item.variant.imageUrl || item.product.imageUrl;
+                {recommendations.map(item => {
+                  const active = selectedBottom?.product.id === item.product.id;
                   return (
-                    <button disabled={mode === 'camera'} aria-pressed={active} key={item.variant.id}
-                      onClick={() => {
-                        setSelectedBottom(item);
+                    <PairingChoice key={item.product.id} active={active}
+                      item={active ? selectedBottom : item}
+                      disabled={mode === 'camera' || addingToCart}
+                      onChoose={choice => {
+                        const pair = { product: item.product, variant: choice };
+                        setSelectedBottom({ ...pair, ...scoreBottomMatch(variant, pair) });
                         setActiveLayer('bottom');
-                      }}>
-                      {previewImage && <img src={previewImage} alt="" />}
-                      <span>
-                        <strong>{item.product.name}</strong> · {item.variant.size} · {item.variant.color}
-                        {active && <b> ✓ Selected</b>}
-                        <b>Rule-based match score {item.score}/100</b>
-                        <small>{item.explanation}</small>
-                      </span>
-                    </button>
+                      }} />
                   );
                 })}
+                {selectedBottom && <small>Choose each size separately. The match score does not assess size.</small>}
+                {mode === 'photo' && selectedBottom && guides &&
+                  !(isLowerGarmentType(recommendationType) ? guides.hips : guides.shoulders) &&
+                  <p role="status">Could not locate the {isLowerGarmentType(recommendationType) ? 'hips' : 'shoulders'}.
+                    Adjust the second garment manually or choose a photo showing more of the body.</p>}
               </div>
             )}
           </div>

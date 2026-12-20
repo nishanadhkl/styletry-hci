@@ -71,6 +71,46 @@ try {
   await button('Live Camera').click();
   await button('Start Camera').click();
   await status('Mannequin');
+  // Exercise mixed sizes without writing to the database.
+  await page.goto('/shop');
+  const jacketVariants = page.waitForResponse(response => response.url().includes('/api/variants/product/'));
+  await page.getByRole('link', { name: /Onyx Jacket/ }).first().click();
+  const small = (await (await jacketVariants).json()).find(item => item.size === 'S');
+  await page.locator('.variant-card').filter({ hasText: 'Size: S' }).click();
+  await page.locator('.btn-try-on').click();
+  await page.getByRole('button', { name: /Stone Formal Trousers/ }).first().click();
+  const options = page.getByRole('combobox', { name: /Stone Formal Trousers/ });
+  assert.match(await options.locator('option:checked').innerText(), /^S /);
+  const large = await options.locator('option').filter({ hasText: /^L / }).getAttribute('value');
+  await options.selectOption(large);
+  await page.getByText('S • Black', { exact: true }).waitFor();
+
+  const top = page.getByRole('slider', { name: 'Top', exact: true });
+  const initial = await top.inputValue();
+  await button('Upload Photo').click();
+  const photoPicker = page.waitForEvent('filechooser');
+  await button('Choose Photo').click();
+  await (await photoPicker).setFiles(fileURLToPath(new URL('../public/models/female.png', import.meta.url)));
+  await status('Shoulders detected');
+  await page.waitForFunction(y => document.querySelector('input[aria-label="Top"]').value !== y, initial);
+  const detected = await top.inputValue();
+  await top.press('ArrowLeft');
+  assert.notEqual(await top.inputValue(), detected);
+  await button('Reset Position').click();
+  assert.equal(await top.inputValue(), detected);
+  await button('Remove Photo').click();
+  await status('Mannequin');
+  await page.waitForFunction(y => document.querySelector('input[aria-label="Top"]').value === y, initial);
+
+  const posted = [];
+  await page.route('http://localhost:8090/api/cart/add', route => {
+    posted.push(route.request().postDataJSON().variantId);
+    return route.fulfill({ json: { items: [] } });
+  });
+  await page.evaluate(() => localStorage.setItem('userToken', 'demo-mock'));
+  await button('Add both items to cart').click();
+  await page.getByText('Outfit added to cart!', { exact: true }).waitFor();
+  assert.deepEqual(posted, [small.id, Number(large)]);
   assert.deepEqual(issues, []);
   console.log('Catalog, pairing, photo, camera controls and local-only request checks passed.');
 } finally {

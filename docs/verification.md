@@ -47,3 +47,7 @@ Spring MVC controllers use services and JPA repositories. Security permits catal
 - Ran registration, login, cart, sandbox initiation, order history, admin login, product editor, variants, orders and users again using synthetic records. Blocked external payment submission. No payment settlement or email delivery was tested.
 - Ran the Vite build, Maven test and package, and the repeatable Chrome demo test. The browser test loaded the local pose model with external requests blocked. The test does not cover every route, remote catalog images or an independently hosted deployment.
 - A clean npm install and npm audit reported zero known vulnerabilities in the updated frontend dependency tree at test time. This result supersedes the original npm findings above. It does not cover Maven dependencies or replace a security review.
+
+## Two-garment regression check
+
+The browser test selects a small Onyx Jacket and verifies that an available small Stone Formal Trousers variant is initially shown. It then selects large trousers, uses a bundled mannequin photo, moves the trousers, resets to the detected position and removes the photo. A mocked cart endpoint checks both variant IDs without creating records. The size label is a starting selection only. The app does not infer sizes from images.
