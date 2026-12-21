@@ -5,10 +5,12 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
   const [source, setSource] = useState({ mode: 'model' });
   const [photo, setPhoto] = useState(null);
   const [status, setStatus] = useState('idle');
+  const [capture, setCapture] = useState('off');
   const callbacks = useRef();
   callbacks.current = { onResults, onError };
 
-  function changeMode(mode, file) {
+  function changeMode(mode, file, reason = 'off') {
+    setCapture(mode === 'camera' ? 'requesting' : reason);
     setStatus('idle');
     setPhoto(null);
     setSource({ mode, file });
@@ -25,7 +27,10 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
 
     function release() {
       cancelAnimationFrame(frame);
-      stream?.getTracks().forEach(track => track.stop());
+      stream?.getTracks().forEach(track => {
+        track.onended = track.onmute = track.onunmute = null;
+        track.stop();
+      });
       if (video && video.srcObject === stream) video.srcObject = null;
       if (pose) {
         pose.close().catch(() => {});
@@ -33,9 +38,12 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
       }
     }
 
-    function failed() {
+    function failed(error) {
       if (cancelled) return;
-      if (live || !photoReady) changeMode('model');
+      cancelled = true;
+      if (live) changeMode('model', null, error?.name === 'NotAllowedError' ? 'denied' :
+        error?.type === 'ended' ? 'ended' : 'failed');
+      else if (!photoReady) changeMode('model');
       else setStatus('error');
       callbacks.current.onError(live ? 'Camera or pose tracking unavailable. Camera stopped.' : 'Unable to align the photo.');
       release();
@@ -55,7 +63,16 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
       if (live) {
         stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
         if (cancelled) return release();
-        stream.getVideoTracks()[0].onended = failed;
+        const tracks = stream.getVideoTracks();
+        if (!tracks.length || tracks.some(track => track.readyState !== 'live')) return failed();
+        const report = () => {
+          if (!cancelled) setCapture(tracks.some(track => track.muted) ? 'muted' : 'live');
+        };
+        for (const track of tracks) {
+          track.onended = failed;
+          track.onmute = track.onunmute = report;
+        }
+        report();
         video.srcObject = stream;
         await video.play();
       } else {
@@ -116,5 +133,5 @@ export function usePosePreview(videoRef, canvasRef, onResults, onError) {
     };
   }, [source, videoRef, canvasRef]);
 
-  return { mode: source.mode, photo, status, changeMode };
+  return { mode: source.mode, photo, status, capture, changeMode };
 }

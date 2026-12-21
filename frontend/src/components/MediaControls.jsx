@@ -1,29 +1,28 @@
-import PreviewNotice from './PreviewNotice';
+import CameraDashboard from './CameraDashboard';
+import PreviewDialog from './PreviewNotice';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-export default function MediaControls({ mode, status, onChange }) {
-  const dialog = useRef(null);
+export default function MediaControls({ mode, status, capture, onChange }) {
   const picker = useRef(null);
-  const [camera, setCamera] = useState(false);
-
-  function explain(isCamera) {
-    setCamera(isCamera);
-    dialog.current.showModal();
-  }
+  const [notice, setNotice] = useState(null);
 
   function proceed() {
-    dialog.current.close();
-    if (camera) onChange('camera');
+    setNotice(null);
+    if (notice === 'camera') onChange('camera');
     else picker.current.click();
   }
 
   return (
     <section aria-label="Preview controls" className="media-controls">
+      <CameraDashboard capture={capture} />
       <button aria-pressed={mode === 'model'} onClick={() => onChange('model')}>Quick Preview</button>
       {import.meta.env.MODE === 'pages' && mode === 'model' &&
         <button onClick={() => onChange('photo', 'sample')}>Run pose detection on a sample</button>}
-      <button aria-haspopup="dialog" onClick={() => explain(false)}>Upload Photo</button>
+      <button aria-haspopup="dialog" onClick={() => {
+        if (mode === 'camera') onChange('model');
+        setNotice('photo');
+      }}>Upload Photo</button>
       <input hidden ref={picker} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Preview photo"
         onChange={event => {
           const file = event.target.files?.[0];
@@ -31,22 +30,20 @@ export default function MediaControls({ mode, status, onChange }) {
           if (file) onChange('photo', file);
         }} />
       {mode === 'photo' && <button onClick={() => onChange('model')}>Remove Photo</button>}
-      {mode === 'camera'
-        ? <button className="stop" onClick={() => onChange('model')}>Stop Camera</button>
-        : <button aria-haspopup="dialog" onClick={() => explain(true)}>Live Camera</button>}
+      <button className={mode === 'camera' ? 'stop' : undefined}
+        aria-haspopup={mode === 'camera' ? undefined : 'dialog'}
+        onClick={() => mode === 'camera' ? onChange('model') : setNotice('camera')}>
+        {mode === 'camera' ? 'Stop Camera' : 'Live Camera'}
+      </button>
       <Link to="/privacy">Privacy Center</Link>
       <p role="status">{mode === 'model' ? 'Mannequin preview · No camera or photo needed' :
-        (mode === 'camera' ? 'Camera' : 'Photo') + ' · ' + ({
+        (mode === 'camera' ? 'Live alignment' : 'Photo') + ' · ' + ({
           idle: 'Preparing preview', loading: 'Starting pose detection', detecting: 'Looking for shoulders',
           hips: 'Step back so both hips are visible', hipLock: 'Hips detected',
           done: 'Shoulders detected', error: 'Alignment unavailable. Use the adjustment sliders.'
         })[status]}</p>
-      <dialog ref={dialog} aria-labelledby="media-title" aria-describedby="media-explanation">
-        <h2 id="media-title">{camera ? 'Use your camera?' : 'Choose a photo?'}</h2>
-        <PreviewNotice camera={camera} />
-        <button onClick={() => dialog.current.close()}>Cancel</button>{' '}
-        <button className="proceed" onClick={proceed}>{camera ? 'Start Camera' : 'Choose Photo'}</button>
-      </dialog>
+      {notice && <PreviewDialog camera={notice === 'camera'}
+        onCancel={() => setNotice(null)} onProceed={proceed} />}
     </section>
   );
 }

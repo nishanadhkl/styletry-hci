@@ -10,7 +10,7 @@ A = paragraph · B = labeled sections. Fill in presentation order.
 | --- | :---: | :---: |
 | Processing happens in the browser on this device | ____ | ____ |
 | The shopping API receives no video frames | ____ | ____ |
-| StyleTry saves no preview copy | ____ | ____ |
+| StyleTry saves no video recording | ____ | ____ |
 | Can name a way to end video, e.g. Stop Camera or hide tab | ____ | ____ |
 | Recall total out of 4 | ____ | ____ |
 | Decline without starting | ____ | ____ |
@@ -24,9 +24,11 @@ A = paragraph · B = labeled sections. Fill in presentation order.
 
 **Actions** Mark I for independent, H for helped, F for attempted without success and X for skipped. Cancel and Escape both count as declining.
 
-**Ratings** Use 1–5 or X for skipped. For control, trust and confidence, 1 means none, 3 means moderate and 5 means complete. For ease, 1 means very difficult, 3 means neither easy nor difficult and 5 means very easy.
+**Ratings** Use 1–5 or X for skipped. For control, ease and trust, 1 means “not at all” and 5 means “very much”. Use the same anchors for optional confidence.
 
 **Preference** □ A  □ B  □ Neither  □ Skipped
+
+**After both layouts** Discuss pose points and permission before debriefing. Leave these outside the score.
 
 **Optional outfit task** Use the recall codes for the first two items.
 

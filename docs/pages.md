@@ -8,7 +8,7 @@ This static build uses the same fitting room as the full application. It takes i
 
 1. Select **Try an outfit**, then choose **Cream Skirt**. Compare its rule breakdown with **Berry Skirt**. A 25-point color rule changes the ranking.
 2. Select **Run pose detection on a sample**. MediaPipe estimates landmarks on a bundled mannequin. Compare this placement to the preset in Quick Preview. Remove Photo clears the sample. No personal photo or webcam is necessary.
-3. Open **Research** and compare both notices. Try declining with Escape. Both layouts use the same words. The proposed pilot asks how much someone can recall and whether they can stop a simulation independently.
+3. Open **Research** and compare both notices. Try declining with Escape. Both layouts use the same words. Stop the sample before switching layouts. After the second notice, select **Finish comparison** to explore the difference between stopping capture and changing permission. The proposed pilot asks how much someone can recall and whether they can stop a simulation independently.
 4. Open **Privacy**. Distinguish stopping a video track from revoking browser permission.
 
 ## Reproduce locally

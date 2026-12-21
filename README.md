@@ -10,6 +10,18 @@ No installation or account required. Select **Try an outfit** and **Run pose det
 
 ![Educational demo showing the garment gallery and three research questions](docs/showcase.png)
 
+## Designing and evaluating privacy labels for AI-enabled cameras
+
+This extension uses a virtual fitting room to explore whether notice layout changes understanding and control. The pilot is proposed. There are no participant results. The screenshot above shows an earlier version.
+
+- **Compare privacy notices** starts a mannequin simulation. Try Cancel or Escape, then start and stop the simulation. Repeat with the same words arranged differently. No answers are collected.
+- **Privacy Center** lets you trace an image through landmark estimation, garment placement and rendering.
+- **Try an outfit** opens the fitting room. Check the camera status and permission guide. Live Camera shows the structured notice before a real request. Quick Preview needs no webcam.
+
+[Research proposal and literature](docs/research-proposal.md) · [Run the standalone prototype locally](docs/pages.md#reproduce-locally)
+
+The browser tests exercise simulated capture, delayed access after cancellation, multiple tracks, interrupted streams, permission denial, keyboard controls and identical notice text. The checks cover specific paths in Chrome. They cannot establish comprehension or guarantee privacy across devices. Browser processing alone gives no differential privacy guarantee.
+
 ## Overview
 
 StyleTry began as a BCA full-stack fashion e-commerce project. This independent snapshot is the starting point for a human-centered research prototype. The original projects retain their own histories. The main branch preserves the baseline. The hci-privacy-extension branch contains the research prototype.

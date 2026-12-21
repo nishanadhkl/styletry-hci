@@ -6,11 +6,11 @@ export default function Home() {
     <div className="store">
       <section className="lookbook">
         <div>
-          <span className="eyebrow">The virtual fitting room</span>
-          <h1>Try the look.<br />Choose your view.</h1>
-          <p>Pick a piece and see it on a mannequin. Switch to your own photo or camera only when you choose.</p>
-          <Link className="browse" to="/shop">Shop the collection <span aria-hidden="true">→</span></Link>
-          <Link className="about" to="/privacy">How previews work</Link>
+          <span className="eyebrow">Virtual fitting room · Privacy research</span>
+          <h1>What does the<br />camera see?</h1>
+          <p>Compare two camera notices in a simulation, or try clothing on a mannequin. Neither activity needs a webcam.</p>
+          <Link className="browse" to="/research/practice?order=AB">Compare privacy notices <span aria-hidden="true">→</span></Link>
+          <Link className="about" to="/shop">Shop the collection</Link>
         </div>
         <div className="spread" aria-hidden="true">
           <img src="/models/umbrella.png" alt="" />
@@ -21,7 +21,7 @@ export default function Home() {
       <Collection title="New arrivals" category="new" featured />
       <aside className="study-link"><Link to="/shop/women">Shop women →</Link>
         <Link to="/shop/men">Shop men →</Link><Link to="/shop/sale">Browse sale →</Link>
-        <Link to="/research">Explore the research →</Link></aside>
+        <Link to="/privacy">How previews work →</Link><Link to="/research">Explore the research →</Link></aside>
     </div>
   );
 }

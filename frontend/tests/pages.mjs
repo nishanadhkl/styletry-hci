@@ -1,3 +1,4 @@
+import { checkPrivacy } from './privacy.mjs';
 // Against a plain static server, with no API or history fallback.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -61,6 +62,7 @@ try {
   await page.locator('.sample img').evaluate(img => img.decode());
   await button('Stop Camera').press('Enter');
   assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  await checkPrivacy(page, base);
   assert.deepEqual(issues, []);
   console.log('Pages passed: 12 deep links, pose sample, simulated camera, mobile, practice and same-site GETs.');
 } finally {

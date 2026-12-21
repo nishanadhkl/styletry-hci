@@ -2,9 +2,13 @@
 
 Proposed pilot, 15 minutes per person. No participant findings exist. For now, rehearse with synthetic examples only.
 
-**Primary question** Does breaking the same camera notice into four labeled sections change how many privacy facts a shopper can explain immediately afterward?
+**RQ1 · Comprehension** Does breaking the same camera notice into six labeled sections change how many privacy facts a shopper can explain immediately afterward?
 
-**Secondary questions** Can shoppers decline, start and stop the simulation with a keyboard? Does their sense of control match what they can do? Separately, can they interpret an outfit suggestion?
+**RQ2 · Agency** Can shoppers decline, start and stop the simulation without help? Does their sense of control match what they can do?
+
+**RQ3 · Trust and ease** How do ratings of trust and ease vary between layouts alongside comprehension?
+
+See the [research proposal](research-proposal.md) for the rationale. Keep the optional outfit task separate from these questions.
 
 ## Before a session
 
@@ -28,11 +32,11 @@ Alternate starting order by session. Open the assigned link directly so the prop
 Read these prompts in order for each layout. Avoid hints or feedback on correctness. Allow a neutral repeat of each prompt. If someone asks for help, mark assistance and offer to demonstrate the action or skip it.
 
 1. “Using the keyboard, find out what using the camera would involve, then decline without starting the preview.”
-2. With the notice closed, ask “In the real fitting room, where would the video be processed? Would the shop receive the frames? Would StyleTry keep a copy? How could you end the video?” Accept uncertainty. Score each answer separately before reopening.
+2. With the notice closed, ask “In the real fitting room, where would the video be processed? Would the shop receive the frames? Would StyleTry save a recording? How could you end the video?” Accept uncertainty. Score each answer separately before reopening.
 3. “Now use the keyboard to start the simulated preview and end it. Tell me when you think it has stopped.” Check the status and disappearance of the mannequin.
-4. “How much control did you feel you had over the preview? How easy was it to use the controls? How much would you trust the shop to handle video as described?” Use the sheet's 1–5 scales.
+4. “How much control did you feel? How easy were the controls to use? How much would you trust the shop to handle video as described?” Use the sheet's 1–5 scales.
 
-After round one, select **Next layout** with the preview stopped. After round two, ask “Which version, if either, would you prefer?” Do not reveal the scoring key yet.
+After round one, select **Next layout** with the preview stopped. After round two, wait before selecting **Finish comparison** so the explanation cannot influence recall. Ask “Which version, if either, would you prefer?” Then ask what might happen to pose points and browser permission after stopping. Keep these probes outside the four-point score. Do not reveal the scoring key yet.
 
 ### Minutes 10–13 · Optional recommendation task
 
@@ -40,7 +44,7 @@ Open Black Top in Quick Preview using the seeded catalog. Show Cream Skirt and B
 
 ### Minutes 13–15 · Debrief
 
-Open the [Privacy Center](http://localhost:5173/privacy) and compare Live Camera with Quick Preview. Explain the four answers and the recommendation rule. Invite questions and offer withdrawal again. Close the session.
+Select **Finish comparison** and expand **Check the distinction**. Open the [Privacy Center](http://localhost:5173/privacy) and compare Live Camera with Quick Preview. Explain the four answers and the recommendation rule. Invite questions and offer withdrawal again. Close the session.
 
 ## Analysis and handling
 

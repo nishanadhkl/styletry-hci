@@ -65,3 +65,9 @@ Served the production output under /styletry-hci/ with a plain local HTTP server
 ## Public Pages verification
 
 [GitHub Actions deployment](https://github.com/nishanadhkl/styletry-hci/actions/runs/50691904987) built and published revision cb4053f. A fresh Chrome session ran the Pages checks against the [public HTTPS site](https://nishanadhkl.github.io/styletry-hci/) without signing in. All 12 garment links, the sample pose, simulated camera, narrow layout checks and practice flow passed. The test allowed only site GET requests and local blob or data URLs. This verifies the hosted paths described above. Physical camera and participant testing remain separate.
+
+## Local privacy label extension · 21 December 2026
+
+On one MacBook, the person testing the local Onyx Jacket preview reported that the green camera indicator went out after selecting Stop Camera and again after switching to another tab in a separate run. The preview displayed “Shoulders detected”. These observations cover capture on that device. They do not establish permission revocation, alignment accuracy or participant comprehension.
+
+The standalone Chrome suite passed in both notice orders, including keyboard dismissal, matching notice text, the completion screen and restarting. Simulated camera checks covered a late grant after cancellation, interrupted video, denied access and track cleanup. No participant responses or personal images are included.

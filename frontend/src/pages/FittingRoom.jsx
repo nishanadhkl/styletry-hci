@@ -190,7 +190,7 @@ export default function FittingRoom({ product, variant, addToCart, productAPI, v
   const [selectedBottom, setSelectedBottom] = useState(null);
   const [bottomPos, setBottomPos] = useState(getBottomPreviewFit('female').pos);
   const [bottomSize, setBottomSize] = useState(getBottomPreviewFit('female').size);
-  const { mode, photo: uploadedPhoto, status: poseStatus, changeMode } =
+  const { mode, photo: uploadedPhoto, status: poseStatus, capture, changeMode } =
     usePosePreview(videoRef, canvasRef, handlePose, message => showToast(message, 'error'));
   const [toast, setToast] = useState(null);
   const [addingToCart, setAddingToCart] = useState(false);
@@ -624,7 +624,7 @@ export default function FittingRoom({ product, variant, addToCart, productAPI, v
         <h1>Virtual Try-On</h1>
         <p>Approximate Visual Alignment · This preview cannot predict your size.</p>
       </header>
-      <MediaControls mode={mode} status={poseStatus} onChange={(next, file) => {
+      <MediaControls capture={capture} mode={mode} status={poseStatus} onChange={(next, file) => {
         if (mode === next && !file) return;
         setGuides(null);
         setClothingPos({ x: 100, y: 130 });

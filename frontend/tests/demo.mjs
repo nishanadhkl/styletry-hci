@@ -36,14 +36,14 @@ try {
   });
 
   const button = name => page.getByRole('button', { name, exact: true });
-  const status = text => page.locator('.media-controls [role=status]').filter({ hasText: text }).waitFor();
+  const status = text => page.locator('.media-controls [role=status], .practice-guide').filter({ hasText: text }).waitFor();
   for (const order of ['AB', 'BA']) {
     await page.goto('/research/practice?order=' + order);
     let copy;
     for (const layout of order) {
       await button('Live Camera').press('Enter');
       const notice = page.locator('#media-explanation');
-      assert.equal(await notice.locator('p').count(), layout === 'A' ? 1 : 4);
+      assert.equal(await notice.locator('p').count(), layout === 'A' ? 1 : 6);
       const wording = (await notice.innerText()).replace(/\s+/g, ' ');
       copy ??= wording;
       assert.equal(wording, copy);

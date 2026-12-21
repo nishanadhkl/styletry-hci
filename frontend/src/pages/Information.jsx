@@ -1,6 +1,8 @@
+import PosePipeline from '../components/PosePipeline';
+import { PermissionGuide } from '../components/CameraDashboard';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import PreviewNotice from '../components/PreviewNotice';
+import PreviewDialog from '../components/PreviewNotice';
 import './information.css';
 
 const flows = [
@@ -32,6 +34,8 @@ export function Privacy() {
           </dl>
         </div>
       </section>
+      <PermissionGuide />
+      <PosePipeline />
       {import.meta.env.MODE === 'pages' ? <>
         <h2>What leaves this browser?</h2>
         <p>The host receives normal web requests, including your IP address, for the site, clothing and pose model. The demo has no shopping API, sign-in or analytics. It keeps no preview history. Delete downloaded images separately on shared devices.</p>
@@ -55,28 +59,41 @@ export function Research() {
     <article className="reading study">
       <span className="eyebrow">StyleTry-HCI · Proposed pilot</span>
       <h1>Research proposal</h1>
-      <p className="intro">Can shoppers tell what happens to their camera feed before they decide to share it?</p>
-      <p>Shoppers can preview clothing on a mannequin or use their own image. The design challenge is to make that choice understandable at the moment someone reaches for the camera.</p>
+      <p className="intro">Does the layout of a camera notice change what people understand and what they choose to do?</p>
+      <p>Proposed study · No participant results. This demonstration uses a sample mannequin and collects no answers.</p>
       <section className="flow">
         <span className="eyebrow">Interactive demonstration</span>
         <h2>One notice, two layouts</h2>
-        <p>Compare a single paragraph with labeled sections. The wording and controls stay the same. The practice screen uses a mannequin and never requests camera access.</p>
+        <p>Condition A presents a paragraph. Condition B organizes the same text into a privacy label. The wording and controls stay the same. The practice screen uses a mannequin and never requests camera access.</p>
         <div className="switches">
           <Link to="/research/practice?order=AB">Paragraph first →</Link>
-          <Link to="/research/practice?order=BA">Sections first →</Link>
+          <Link to="/research/practice?order=BA">Label first →</Link>
         </div>
       </section>
-      <h2>What would we measure?</h2>
+      <h2>Research questions and measures</h2>
       <dl>
-        <dt>Understanding</dt><dd>After each notice, ask where frames are processed, whether the shop receives or saves them, and how to stop the preview.</dd>
-        <dt>Control</dt><dd>Observe whether shoppers can decline, start and stop a simulated preview using a keyboard. Ask how much control they felt.</dd>
-        <dt>Trust</dt><dd>Show two outfit suggestions. Ask what a score of 100 means and whether it predicts size. Record confidence separately from understanding.</dd>
+        <dt>RQ1 · Comprehension</dt><dd>Does the label help people explain camera use? Compare correct answers out of four, keeping uncertainty and skipped items distinct.</dd>
+        <dt>RQ2 · Agency</dt><dd>Can people decline, start and stop on their own? Compare unassisted completion for each task and perceived control.</dd>
+        <dt>RQ3 · Trust</dt><dd>Does presentation change reported trust or ease of use? Compare each rating alongside comprehension. High trust alone would not establish understanding.</dd>
       </dl>
+      <h2>Try the tasks</h2>
+      <ol>
+        <li>Open Live Camera with Enter. Read the notice, then decline with Escape.</li>
+        <li>With the notice closed, consider the questions below. No answers are submitted.</li>
+        <li>Reopen the notice, start the simulation and stop it. Check the status, then switch layouts.</li>
+      </ol>
+      <details className="technical">
+        <summary>Example questions and scoring guide</summary>
+        <p>Where is video processed? Does the shop receive frames? Does StyleTry save a recording? How could you end capture?</p>
+        <p>One point each for identifying browser processing, no frame transfer to the shop, no recording and a valid stop action. Ask separately what might happen to pose points and browser permission.</p>
+        <p>Rate each from 1 (not at all) to 5 (very much). How much control did you feel? How easy were the controls to use? How much would you trust the shop to handle video as described?</p>
+        <p>These are example items, not a validated scale. They are shown for discussion only.</p>
+      </details>
       <h2>Proposed method</h2>
-      <p>After institutional review and informed consent, invite 6–8 adults for individual 15-minute sessions. Alternate the starting layout. Compare responses within each person and check whether the second attempt benefits from practice.</p>
-      <p>Participants can skip tasks or withdraw. Use a sample catalog and simulated video. Keep any approved notes outside the app. No participant responses are collected automatically.</p>
+      <p>Before recruitment I would seek ethics review, then obtain informed consent. I’d invite 6–8 adults to 15-minute sessions using only simulated video. Alternate AB and BA order, keeping device, tasks, wording and controls constant. Participants could skip any question or withdraw.</p>
+      <p>Compare paired scores, completion counts and rating distributions descriptively. Check first exposures separately for practice effects. A small pilot could guide revisions but could not establish a general advantage for either design.</p>
       <h2>What is still unknown?</h2>
-      <p>No participant findings are available. Browser checks can verify behavior. They cannot establish whether the notices make sense to shoppers or whether the preview works equally well across bodies, clothing and lighting.</p>
+      <p>Browser checks can verify behavior. They cannot establish whether the notices make sense to shoppers or whether the preview works equally well across bodies, clothing and lighting.</p>
       <footer><Link to="/privacy">Explore the Privacy Center →</Link></footer>
     </article>
   );
@@ -85,46 +102,88 @@ export function Research() {
 export function NoticePractice() {
   const [params] = useSearchParams();
   const order = params.get('order') === 'BA' ? 'BA' : 'AB';
+  return <Comparison key={order} order={order} />;
+}
+
+function Comparison({ order }) {
   const [step, setStep] = useState(0);
-  const [running, setRunning] = useState(false);
-  const dialog = useRef(null);
-  const control = useRef(null);
+  const [phase, setPhase] = useState('ready');
+  const [notice, setNotice] = useState(false);
+  const heading = useRef(null);
+  const running = phase === 'running';
+  const next = step === 0 ? 'Next layout' : 'Finish comparison';
 
   useEffect(() => {
     function stopIfHidden() {
-      if (document.hidden) setRunning(false);
+      if (document.hidden) setPhase(current => current === 'running' ? 'hidden' : current);
     }
     document.addEventListener('visibilitychange', stopIfHidden);
     return () => document.removeEventListener('visibilitychange', stopIfHidden);
   }, []);
 
   function advance() {
-    setStep(1 - step);
-    control.current.focus();
+    setPhase('ready');
+    setStep((step + 1) % 3);
   }
+
+  useEffect(() => {
+    heading.current.focus();
+  }, [step]);
+
+  if (step === 2) return (
+    <article className="reading study practice">
+      <span className="eyebrow">End of simulation</span>
+      <h1 tabIndex={-1} ref={heading}>What changed between notices?</h1>
+      <p>Both notices used the same words and controls. A put everything in one paragraph. B grouped the information under six headings.</p>
+      <section className="flow">
+        <h2>Which layout made it easier to find an answer?</h2>
+        <p>Think about how you would stop the camera and whether the browser could remember your permission afterward.</p>
+        <details className="technical">
+          <summary>Check the distinction</summary>
+          <p>Stop Camera ends the fitting room’s video stream. Your browser may still allow future access. You can change that in the site permissions.</p>
+        </details>
+      </section>
+      <p>The proposed study asks whether layout affects what people remember, how easily they control a preview and how much they trust the explanation. There are no participant results yet.</p>
+      <p className="note">This simulation used no webcam and recorded no responses.</p>
+      <div className="switches">
+        <Link to="/research">Read the proposed study →</Link>
+        <button onClick={advance}>Restart comparison</button>
+      </div>
+      <footer><Link to="/privacy">Trace the data flow</Link><Link to="/">Back to home</Link></footer>
+    </article>
+  );
+
+  const instructions = {
+    ready: 'Select Live Camera to read the notice. Try declining with Cancel or the Escape key.',
+    declined: 'You declined. Open Live Camera again and choose Start Camera to try the sample, or continue without starting.',
+    running: 'Select Stop Camera to enable “' + next + '”.',
+    stopped: 'Select “' + next + '” to continue, or open Live Camera to review the notice.',
+    hidden: 'The simulation stopped when you left this tab. Select “' + next + '” to continue.',
+  };
 
   return (
     <article className="reading study practice">
-      <span className="eyebrow">Practice {step + 1} of 2 · Simulation</span>
-      <h1>Camera preview</h1>
-      <p>No webcam is used. These controls simulate the fitting room with a sample image. This page does not save your choices.</p>
+      <span className="eyebrow">Practice {step + 1} of 2 · Condition {order[step]} · Simulation</span>
+      <h1 tabIndex={-1} ref={heading}>Camera preview</h1>
+      <p>Compare two notices. Your webcam stays off and no responses are recorded.</p>
       <div className="sample">
-        {running ? <img src={import.meta.env.BASE_URL + 'models/female.png'} alt="Sample mannequin standing in for a video feed" /> : <span>Preview off</span>}
+        {running ? <img src={import.meta.env.BASE_URL + 'models/male.png'} alt="Sample mannequin standing in for a video feed" /> : <span>Preview off</span>}
+      </div>
+      <div className="practice-guide" role="status" aria-atomic="true">
+        <strong>Condition {order[step]} · {running ? 'Simulation active' : 'Simulation stopped'}</strong>
+        <p>{instructions[phase]}</p>
       </div>
       <div className="media-controls">
-        <button ref={control} className={running ? 'stop' : 'proceed'}
+        <button className={running ? 'stop' : phase === 'ready' || phase === 'declined' ? 'proceed' : ''}
           aria-haspopup={running ? undefined : 'dialog'}
-          onClick={() => running ? setRunning(false) : dialog.current.showModal()}>
+          onClick={() => running ? setPhase('stopped') : setNotice(true)}>
           {running ? 'Stop Camera' : 'Live Camera'}
         </button>
-        <button disabled={running} onClick={advance}>{step === 0 ? 'Next layout' : 'Restart comparison'}</button>
-        <p role="status">Layout {step + 1} of 2 · {running ? 'Simulation active' : 'Simulation stopped'}</p>
-        <dialog ref={dialog} aria-labelledby="practice-heading" aria-describedby="media-explanation">
-          <h2 id="practice-heading">Use your camera?</h2>
-          <PreviewNotice camera grouped={order[step] === 'B'} />
-          <button onClick={() => dialog.current.close()}>Cancel</button>{' '}
-          <button className="proceed" onClick={() => { dialog.current.close(); setRunning(true); }}>Start Camera</button>
-        </dialog>
+        <button className={phase === 'stopped' || phase === 'hidden' ? 'proceed' : ''}
+          disabled={running || phase === 'ready'} onClick={advance}>{next}</button>
+        {notice && <PreviewDialog simulation camera grouped={order[step] === 'B'}
+          onCancel={() => { setNotice(false); setPhase('declined'); }}
+          onProceed={() => { setNotice(false); setPhase('running'); }} />}
       </div>
       <footer><Link to="/research">Exit practice</Link></footer>
     </article>

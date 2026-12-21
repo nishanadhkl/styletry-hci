@@ -28,10 +28,10 @@ function Intro() {
     <section className="lookbook">
       <div>
         <span className="eyebrow">Research prototype · Nishana Dhakal</span>
-        <h1>What does a fitting room need to see?</h1>
-        <p>Try an outfit without sharing a photo. Run pose detection on a sample mannequin, or opt in to a live camera preview.</p>
-        <Link className="browse" to="/try/blackTop">Try an outfit →</Link>
-        <Link className="about" to="/research/practice?order=AB">Compare privacy notices</Link>
+        <h1>What does a camera permission tell you?</h1>
+        <p>Compare a paragraph with a privacy label, then trace how a virtual fitting room turns a picture into body landmarks. Start with a mannequin, no camera needed.</p>
+        <Link className="browse" to="/research/practice?order=AB">Compare privacy notices →</Link>
+        <Link className="about" to="/try/blackTop">Try an outfit</Link>
       </div>
       <div className="spread" aria-hidden="true">
         {['umbrella','frock','maroonSkirt'].map(id =>
